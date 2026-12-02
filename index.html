@@ -326,7 +326,7 @@
       const SEARCH_LOG_URL = ""; // 検索ログ受信.gsを公開後、ウェブアプリURLをここに設定
       const VALID_STATUSES = new Set(["掲載","注意","強化","超強化","受付終了"]);
       const PAGE_SIZE = 30;
-      const REFRESH_INTERVAL = 5*60*1000;
+      const REFRESH_INTERVAL = 60*1000;
       const state = {
         database:{psa:[],box:[],sotai:[],all:[]}, tab:"", filtered:[], rendered:0,
         view:["block","image"].includes(localStorage.getItem("tck_view_v2"))?"block":"list",
@@ -448,6 +448,8 @@
         try {
           const data=await fetchJson(FEED_BASE+"manifest.json?v="+Date.now());
           if(data.schema!==2||!data.categories)throw Error("公開データ取得失敗");
+          // 変更がなければ画面や持ち込み予定を描き直さず、更新確認だけ行う。
+          if(data.version&&state.manifest?.version===data.version){Object.assign(state.manifest,data);state.store=data.store;state.lastFetchAt=Date.now();renderPortalNotice();renderStore();return;}
           const first=CATEGORIES.find(t=>data.categories[t]?.count>0)||"plan";
           const selected=CATEGORIES.includes(state.tab)&&data.categories[state.tab]?.count>0?state.tab:first;
           const cats=[...new Set([...state.loaded,...state.plan.map(e=>categoryOfId(e.id)),selected,...(el("keyword").value||state.status!=="all"?CATEGORIES:[])])].filter(t=>CATEGORIES.includes(t));
@@ -457,7 +459,7 @@
           state.lastFetchAt=Date.now();
           await selectTab(state.tab,false);updatePlan();
           if(el("planModal").classList.contains("open"))renderPlanItems();
-          if(silent&&state.plan.length===0)showToast(tr("最新の買取価格を確認しました","Latest prices checked"));
+          if(silent&&state.plan.length===0)showToast(tr("買取価格を更新しました","Buyback prices updated"));
         } catch(error) {
           if(!state.database.all.length)renderError(error);
           else if(silent)showToast("最新価格を取得できませんでした");
