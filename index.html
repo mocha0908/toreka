@@ -309,7 +309,7 @@
       "use strict";
       const DATA_URL = "https://mocha0908.github.io/TCK-kaitori/data.json";
       const SEARCH_LOG_URL = ""; // 検索ログ受信.gsを公開後、ウェブアプリURLをここに設定
-      const VALID_STATUSES = new Set(["掲載","注意","強化","超強化"]);
+      const VALID_STATUSES = new Set(["掲載","注意","強化","超強化","受付終了"]);
       const PAGE_SIZE = 30;
       const REFRESH_INTERVAL = 5*60*1000;
       const state = {
@@ -390,12 +390,16 @@
       }
       function formatItem(item,index,type) {
         const name=text(item.name).trim()||"名称未設定";
-        const code=text(item.code).trim();
+        const originalCode=text(item.code).trim();
+        const code=text(item.portal_product_code||item.code).trim();
         const rarity=text(item.rarity||item.spec||type).trim()||type;
-        const price=number(item.sort_price??item.price_max??item.price_a??item.price_after);
-        const priceDisplay=text(item.price_max||item.price_a||item.price_after).trim();
-        const id=`${type}::${name}::${code}::${rarity}`;
-        return {id,type,name,code,rarity,price,priceDisplay,image:imageUrl(item.img),limit:text(item.price_limit).trim(),capped:Boolean(item.is_capped),index,
+        const closed=item.is_closed===true||item.status==="受付終了"||item.portal_change==="受付終了";
+        const ask=!closed&&(item.is_ask===true||item.portal_change==="ASK"||text(item.price_max||item.price_a).trim().toUpperCase()==="ASK");
+        const price=closed||ask?null:number(item.sort_price??item.price_max??item.price_a??item.price_after);
+        const priceDisplay=closed?"受付終了":ask?"ASK（店頭確認）":text(item.price_max||item.price_a||item.price_after).trim();
+        const legacyId=`${type}::${name}::${originalCode}::${rarity}`;
+        const id=item.id?`${type}::id::${item.id}`:item.img?`${type}::img::${item.img}::${rarity}`:`${type}::${name}::${code}::${rarity}`;
+        return {id,legacyId,type,name,code,rarity,price,priceDisplay,closed,ask,portalChange:text(item.portal_change),image:imageUrl(item.img),limit:text(item.price_limit).trim(),capped:Boolean(item.is_capped),index,
           search:normalize(`${name} ${code} ${rarity}`), compact:normalize(`${name}${code}${rarity}`).replace(/[\s/_-]/g,"")};
       }
       async function init() {
@@ -421,7 +425,7 @@
           state.database.box=Array.isArray(data.box)?data.box.filter(i=>VALID_STATUSES.has(i.status)&&hasListingGroup(i)).map((i,n)=>formatItem(i,n,"BOX")):[];
           state.database.sotai=Array.isArray(data.sotai)?data.sotai.map((i,n)=>formatItem(i,n,"素体")):[];
           state.database.all=[...state.database.psa,...state.database.box,...state.database.sotai];
-          state.plan=state.plan.filter(entry=>state.database.all.some(item=>item.id===entry.id));
+          state.plan=state.plan.flatMap(entry=>{const direct=state.database.all.find(item=>item.id===entry.id);const legacy=direct?[]:state.database.all.filter(item=>item.legacyId===entry.id);const item=direct||(legacy.length===1?legacy[0]:null);return item&&!item.closed?[{id:item.id,qty:entry.qty}]:[];});
           savePlan();
           if(!state.tab||!state.database[state.tab]?.length) state.tab=["psa","box","sotai"].find(t=>state.database[t].length)||"plan";
           state.lastFetchAt=Date.now();
@@ -620,15 +624,15 @@
   label.textContent="買取価格";
 
   const price=document.createElement("div");
-  price.className=`price${item.price===null&&!item.priceDisplay?" missing":""}`;
+  price.className=`price${item.closed||item.price===null&&!item.priceDisplay?" missing":""}`;
   price.textContent=item.priceDisplay||(item.price!==null?`¥${item.price.toLocaleString()}`:"価格は店頭でご確認ください");
 
   content.append(meta,name,code,label,price);
 
-  if(item.capped){
+  if(item.capped||item.portalChange||item.closed||item.ask){
     const badge=document.createElement("div");
     badge.className="capped-badge";
-    badge.textContent="価格変動・受付終了の可能性あり";
+    badge.textContent=item.closed?"買取受付終了":item.ask?"価格は店頭で確認":item.portalChange==="新規"?"新規買取開始":item.portalChange==="価格変更"?"買取価格変更済み":"価格変動・受付終了の可能性あり";
     content.append(badge);
   }
 
@@ -636,7 +640,8 @@
   const planButton=document.createElement("button");
   planButton.type="button";
   planButton.className=`plan-primary${planned?" active":""}`;
-  planButton.textContent=planned?"✓ 持込予定に追加済み":"＋ 持込予定に追加";
+  planButton.textContent=item.closed?"受付終了のため追加不可":planned?"✓ 持込予定に追加済み":"＋ 持込予定に追加";
+  planButton.disabled=item.closed;
   planButton.setAttribute("aria-label",`${item.name}を持ち込み予定${planned?"から削除":"に追加"}`);
   planButton.addEventListener("click",()=>togglePlan(item.id));
   content.append(planButton);
@@ -783,6 +788,7 @@ function createQtyStepper(id,qty) {
         section.append(title,message,retry);cards.append(section);el("resultCount").textContent="取得失敗";
       }
       function togglePlan(id) {
+        if(state.database.all.find(item=>item.id===id)?.closed)return;
         const planned=getPlanQty(id)>0;
         state.plan=planned?state.plan.filter(entry=>entry.id!==id):[...state.plan,{id,qty:1}];
         savePlan();updatePlan();
