@@ -213,6 +213,7 @@
     .status-strip{display:flex;gap:6px;overflow:auto;padding:5px 0;scrollbar-width:thin}.status-chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:7px 10px;border-radius:999px;white-space:nowrap;font-weight:750;font-size:12px;cursor:pointer;min-height:34px}.status-chip.active{color:var(--brand);border-color:var(--brand);background:var(--surface-2)}
     .main{padding-top:10px}.history{margin-bottom:7px}.notice{padding:7px 10px;margin-bottom:7px}.store-guide{padding:8px 12px;margin-bottom:12px}
     .cards{gap:8px}.card{grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px;border-radius:13px;box-shadow:none;contain-intrinsic-size:128px}.card-image-wrap{width:86px;height:108px}.card-name{margin:4px 0 2px;font-size:15px}.card-code{min-height:0}.price-label{font-size:10px}.price{font-size:22px}.plan-primary{margin-top:6px;min-height:36px;width:auto;align-self:flex-start;padding:0 16px;box-shadow:none}.plan-primary:disabled{background:var(--surface-2);color:var(--muted);border-color:var(--line);cursor:not-allowed}.card.state-closed{background:var(--surface-2);border-color:var(--line)}.card.state-closed .capped-badge{color:#b84040}.card.state-new{background:color-mix(in srgb,#8cb9eb 12%,var(--surface));border-color:color-mix(in srgb,#8cb9eb 42%,var(--line))}.card.state-change{background:color-mix(in srgb,#f5b27b 13%,var(--surface));border-color:color-mix(in srgb,#f5b27b 40%,var(--line))}.card.state-ask{background:color-mix(in srgb,#e6c46a 14%,var(--surface))}.price-delta{font-size:11px;color:var(--muted);font-weight:700}.market-details{margin-top:4px;font-size:11px;color:var(--muted)}.market-details summary{cursor:pointer;padding:3px 0}.market-details .market-actions{margin-top:4px}.market-button{min-height:30px}.plan-excluded{padding:9px;background:var(--surface-2);border-radius:10px;color:var(--muted);font-size:12px;margin:8px 0}.plan-item.changed{border-left:3px solid var(--brand)}.plan-item.unavailable{opacity:.8;background:var(--surface-2)}.plan-section-title{font-weight:900;font-size:13px;margin:12px 0 5px}.plan-price-change{font-size:12px;color:var(--brand)}
+    .cards.loading-filters{opacity:.45;pointer-events:none}.cards.loading-filters .card{cursor:wait}
     @media(min-width:850px){.cards:not(.block-view){grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:124px}.card-content{position:relative}.card-image-wrap{width:86px}.cards.block-view{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(max-width:480px){.header-inner,.sticky-inner{padding-left:10px;padding-right:10px}.main{padding:8px 10px}.card{grid-template-columns:72px minmax(0,1fr)}.card-image-wrap{width:72px;height:95px}.card-name{font-size:13px}.plan-primary{min-height:38px}.store-guide-hours{font-size:12px}.notice{font-size:11px}}
   </style>
@@ -421,7 +422,7 @@
           search:normalize(`${name} ${code} ${rarity}`), compact:normalize(`${name}${code}${rarity}`).replace(/[\s/_-]/g,"")};
       }
       async function init() {
-        applyTheme(); applyView(); bind(); restoreUrl(); applyLanguage(); renderHistory(); updatePlan();
+        applyTheme(); applyView(); bind(); restoreUrl(); applyLanguage(); applyLanguageDetails(); renderHistory(); updatePlan();
         await loadData();
         state.refreshTimer=setInterval(()=>loadData({silent:true}),REFRESH_INTERVAL);
       }
@@ -434,6 +435,7 @@
       async function fetchCategory(manifest,cat){const meta=manifest.categories[cat];if(!meta||!meta.count)return [];const key=cat+":"+meta.version;const cached=state.cache.get(key);if(cached)return cached;if(state.pending.has(key))return state.pending.get(key);const promise=(async()=>{const data=await fetchJson(FEED_BASE+meta.path+"?v="+encodeURIComponent(meta.version));if(data.version!==meta.version||!Array.isArray(data.items)||data.items.length!==meta.count)throw Error("公開データのバージョン不一致");state.cache.set(key,data.items);return data.items;})();state.pending.set(key,promise);try{return await promise;}finally{state.pending.delete(key);}}
       function hydrateCategory(cat,rows){const type={psa:"PSA10",box:"BOX",sotai:"素体"}[cat];state.database[cat]=rows.map((r,n)=>formatItem(r,n,type));state.loaded.add(cat);}
       function rebuildAll(){state.database.all=CATEGORIES.flatMap(k=>state.database[k]);}
+      function pruneCache(){if(state.manifest){const keep=new Set(CATEGORIES.map(k=>k+":"+state.manifest.categories[k]?.version));for(const key of state.cache.keys())if(!keep.has(key))state.cache.delete(key);}}
       async function ensureLoaded(cats){const m=state.manifest;if(!m)return;const need=[...new Set(cats)].filter(cat=>CATEGORIES.includes(cat)&&!state.loaded.has(cat));if(!need.length)return;const results=await Promise.all(need.map(cat=>fetchCategory(m,cat)));if(state.manifest!==m)return;need.forEach((cat,i)=>hydrateCategory(cat,results[i]));rebuildAll();reconcilePlan(false);}
       function snapshot(item){return {id:item.id,type:item.type,name:item.name,code:item.code,rarity:item.rarity,image:item.image,price:item.price,priceDisplay:item.priceDisplay,closed:item.closed,ask:item.ask};}
       function reconcilePlan(notify){let changed=0,ended=0;const seen=new Set();state.plan=state.plan.map(entry=>{const id=migrateOldId(entry.id);const direct=state.database.all.find(item=>item.id===id);const candidates=direct?[]:state.database.all.filter(item=>[item.legacyId,item.legacyImage,item.legacyGrade].includes(entry.id));const item=direct||(candidates.length===1?candidates[0]:null);if(!item)return {...entry,id};const status=item.closed?"closed":item.ask?"ask":"open";if(entry.lastStatus&&entry.lastStatus!==status&&item.closed)ended++;if(entry.lastStatus&&item.price!==entry.lastPrice&&item.price!==null&&entry.lastPrice!==null)changed++;return {...entry,id:item.id,baselinePrice:entry.baselinePrice??item.price,lastPrice:item.price,lastStatus:status,snapshot:snapshot(item)};}).filter(e=>{if(seen.has(e.id))return false;seen.add(e.id);return true;});savePlan();if(notify&&(changed||ended))showToast(tr(`持込予定：価格変更 ${changed}件・受付終了 ${ended}件`,`Your list: ${changed} price changes, ${ended} closed`));}
@@ -450,7 +452,7 @@
           const selected=CATEGORIES.includes(state.tab)&&data.categories[state.tab]?.count>0?state.tab:first;
           const cats=[...new Set([...state.loaded,...state.plan.map(e=>categoryOfId(e.id)),selected,...(el("keyword").value||state.status!=="all"?CATEGORIES:[])])].filter(t=>CATEGORIES.includes(t));
           const values=await Promise.all(cats.map(t=>fetchCategory(data,t)));
-          state.manifest=data;state.store=data.store;state.loaded.clear();CATEGORIES.forEach(t=>state.database[t]=[]);cats.forEach((t,i)=>hydrateCategory(t,values[i]));rebuildAll();reconcilePlan(true);renderPortalNotice();renderStore();
+          state.manifest=data;state.store=data.store;state.loaded.clear();CATEGORIES.forEach(t=>state.database[t]=[]);cats.forEach((t,i)=>hydrateCategory(t,values[i]));pruneCache();rebuildAll();reconcilePlan(true);renderPortalNotice();renderStore();
           if(!state.tab||state.tab!=="plan"&&!data.categories[state.tab]?.count)state.tab=selected;
           state.lastFetchAt=Date.now();
           await selectTab(state.tab,false);updatePlan();
@@ -472,7 +474,7 @@
         el("resetFilter").addEventListener("click",()=>{el("raritySelect").value="";el("sortSelect").value="default";el("minPrice").value="";el("maxPrice").value="";applyFilters()});
         el("viewToggle").addEventListener("click",()=>{state.view=state.view==="list"?"block":"list";localStorage.setItem("tck_view_v2",state.view);applyView();renderFresh()});
         el("themeToggle").addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";localStorage.setItem("tck_theme",state.theme);applyTheme()});
-        el("languageToggle").addEventListener("click",()=>{state.lang=state.lang==="en"?"ja":"en";localStorage.setItem("tck_public_lang",state.lang);applyLanguage();renderPortalNotice();renderStore();renderHistory();updateRarities();updatePlan();applyFilters();if(el("planModal").classList.contains("open"))renderPlanItems();});
+        el("languageToggle").addEventListener("click",()=>{state.lang=state.lang==="en"?"ja":"en";localStorage.setItem("tck_public_lang",state.lang);applyLanguage();applyLanguageDetails();renderPortalNotice();renderStore();renderHistory();updateRarities();updatePlan();applyFilters();if(el("planModal").classList.contains("open"))renderPlanItems();});
         el("statusStrip").addEventListener("click",async event=>{const button=event.target.closest("[data-status]");if(!button)return;state.status=button.dataset.status;document.querySelectorAll(".status-chip").forEach(b=>b.classList.toggle("active",b===button));if(state.tab==="plan")state.tab=CATEGORIES.find(t=>state.manifest?.categories[t]?.count)||"psa";await applyFilters();});
         el("openPlan").addEventListener("click",openPlan);
         el("closePlan").addEventListener("click",closePlan);
@@ -508,7 +510,8 @@
         if(tab!=="plan"&&!state.manifest?.categories[tab]?.count)return;
         if(tab==="plan"){state.status="all";document.querySelectorAll(".status-chip").forEach(b=>b.classList.toggle("active",b.dataset.status==="all"));}
         state.tab=tab;updateActiveTab();
-        try{await ensureLoaded(tab==="plan"?state.plan.map(e=>categoryOfId(e.id)):[tab]);updateRarities();await applyFilters(update);}catch(e){showToast(tr("データの取得に失敗しました","Unable to load data"));}
+        const need=tab==="plan"?state.plan.map(e=>categoryOfId(e.id)):[tab];if(need.some(k=>CATEGORIES.includes(k)&&!state.loaded.has(k))){cards.classList.add("loading-filters");cards.setAttribute("aria-busy","true");el("resultCount").textContent=tr("読み込み中…","Loading…");}
+        try{await ensureLoaded(need);updateRarities();await applyFilters(update);}catch(e){cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");showToast(tr("データの取得に失敗しました","Unable to load data"));}
       }
       function updateActiveTab() {
         document.querySelectorAll(".tab").forEach(button=>{
@@ -550,8 +553,10 @@
         if(!state.manifest)return;
         const revision=++state.filterVersion;
         const query=el("keyword").value.trim();
-        try{await ensureLoaded(query||state.status!=="all"?CATEGORIES:state.tab==="plan"?state.plan.map(e=>categoryOfId(e.id)):[state.tab]);}catch(e){showToast(tr("データ取得失敗。再度お試しください。","Load failed. Please retry."));return;}
-        if(revision!==state.filterVersion)return;
+        const needed=query||state.status!=="all"?CATEGORIES:state.tab==="plan"?state.plan.map(e=>categoryOfId(e.id)):[state.tab];
+        if(needed.some(cat=>CATEGORIES.includes(cat)&&!state.loaded.has(cat))){cards.classList.add("loading-filters");cards.setAttribute("aria-busy","true");el("resultCount").textContent=tr("検索中…","Searching…");}
+        try{await ensureLoaded(needed);}catch(e){if(revision===state.filterVersion){cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");el("resultCount").textContent=tr("取得失敗","Load failed");showToast(tr("データ取得失敗。再度お試しください。","Load failed. Please retry."));}return;}
+        if(revision!==state.filterVersion)return;cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");
         const tokens=normalize(el("keyword").value).split(" ").filter(Boolean).flatMap(codeVariants);
         const categoryCounts=updateCategoryCounts(tokens);
         if((tokens.length||state.status!=="all")&&state.tab!=="plan"&&categoryCounts[state.tab]===0) {
@@ -904,6 +909,7 @@ function createQtyStepper(id,qty) {
         }),"",`${records.length}種類・合計${quantity}枚`,`概算合計 ¥${total.toLocaleString()}`,"※実際の査定額はカードの状態・相場・在庫状況などにより変動します。"];
         return lines.join("\n");
       }
+      function applyLanguageDetails(){const labels={"label[for=raritySelect]":["種別・レアリティ","Type / rarity"],"label[for=sortSelect]":["並び順","Sort"],"label[for=minPrice]":["最低価格","Min price"],"label[for=maxPrice]":["最高価格","Max price"],"main .notice:not(#portalNotice) span:last-child":["表示価格は更新時点の価格です。相場・在庫状況や買取上限到達により、減額または返却となる場合があります。","Prices are estimates at the last update. Condition, stock and limits may affect the final offer."],".sheet-note":["実際の買取金額を保証するものではありません。カードの状態、相場、在庫状況、買取上限などにより査定額は変動します。","Estimated only; final offers depend on condition, market prices, stock and buyback limits."],".plan-map-button":["Googleマップで店舗へ ↗","Directions on Google Maps ↗"]};for(const [q,v] of Object.entries(labels)){const e=document.querySelector(q);if(e)e.textContent=tr(...v);}const totals=document.querySelectorAll(".sheet-total-label");if(totals[0])totals[0].textContent=tr("持ち込み予定","Your list");if(totals[1])totals[1].textContent=tr("概算合計","Estimated total");const sorts={default:["おすすめ順","Recommended"],desc:["価格が高い順","Price high to low"],asc:["価格が低い順","Price low to high"],name_asc:["名前 あ→ん","Name A–Z"],name_desc:["名前 ん→あ","Name Z–A"]};for(const op of el("sortSelect").options)op.textContent=tr(...sorts[op.value]);el("minPrice").placeholder=el("maxPrice").placeholder=tr("指定なし","Any");}
       function applyLanguage(){document.documentElement.lang=state.lang;el("languageToggle").textContent=state.lang==="en"?"JP":"EN";el("keyword").placeholder=tr("カード名・型番を入力","Search card name or number");const labels={".brand-title":["買取額検索","Buyback Prices"],".search-submit":["検索","Search"],".search-help":["例：リザードンex ／ 201/165 ／ リザードン SAR","Example: 201/165 or card name (Japanese)"],".store-guide-title":["トレカキングダム秋葉原店","Toreca Kingdom Akihabara"],".access-button":["アクセス ↗","Directions ↗"],"#filterToggle":["絞り込み ＋","Filters ＋"],"#openPlan":["予定を見る","View list"],"#planTitle":["持ち込み予定リスト","Your buyback list"],"#clearPlan":["すべて削除","Clear all"],"#shareLine":["LINEで共有","Share LINE"],"#sharePlan":["その他で共有","Share / Copy"],"#resetFilter":["絞り込みをリセット","Reset filters"]};Object.entries(labels).forEach(([q,v])=>{const e=document.querySelector(q);if(e)e.textContent=tr(...v);});const tabs={psa:["PSA・鑑定品","PSA"],box:["BOX","BOX"],sotai:["未鑑定カード","Raw cards"],plan:["持込予定","My list"]};Object.entries(tabs).forEach(([k,v])=>{const b=document.querySelector(`[data-tab=${k}]`);if(b?.firstChild)b.firstChild.textContent=tr(...v);});const statuses={all:["すべて","All"],open:["受付中","Open"],new:["新規買取","New"],change:["価格変更","Changed"],closed:["受付終了","Closed"],ask:["ASK","ASK"]};document.querySelectorAll(".status-chip").forEach(b=>b.textContent=tr(...statuses[b.dataset.status]));applyView();}
       function sharePlanToLine() {
         const shareText=buildPlanShareText();if(!shareText){showToast("持ち込み予定がありません");return}
