@@ -258,6 +258,7 @@
 
   <main class="main">
     <div class="history" id="history"></div>
+    <div class="notice" id="portalNotice" hidden style="display:none" role="status"><span>ⓘ</span><span id="portalNoticeText"></span></div>
     <div class="notice"><span>ⓘ</span><span>表示価格は更新時点の価格です。相場・在庫状況や買取上限到達により、減額または返却となる場合があります。</span></div>
     <section class="store-guide" aria-label="店舗営業時間とアクセス">
       <div>
@@ -421,6 +422,11 @@
           clearTimeout(timeout);
           if(!response.ok) throw new Error(`HTTP ${response.status}`);
           const data=await response.json();
+          const portalDate=text(data.portal_date).trim();
+          const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+          const notice=el("portalNotice");
+          if(portalDate){notice.hidden=false;notice.style.display="flex";el("portalNoticeText").textContent=portalDate===today?`買取受付情報：${portalDate} 更新分`:`前回の買取受付情報（${portalDate}）です。本日の受付状況・価格は店頭でご確認ください。`;}
+          else{notice.hidden=true;notice.style.display="none";}
           state.database.psa=Array.isArray(data.psa)?data.psa.filter(i=>VALID_STATUSES.has(i.status)&&hasListingGroup(i)).map((i,n)=>formatItem(i,n,"PSA10")):[];
           state.database.box=Array.isArray(data.box)?data.box.filter(i=>VALID_STATUSES.has(i.status)&&hasListingGroup(i)).map((i,n)=>formatItem(i,n,"BOX")):[];
           state.database.sotai=Array.isArray(data.sotai)?data.sotai.map((i,n)=>formatItem(i,n,"素体")):[];
