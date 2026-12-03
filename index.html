@@ -864,7 +864,7 @@ function createQtyStepper(id,qty) {
         document.querySelectorAll(".card").forEach(card=>{
           if(card.dataset.itemId!==id)return;
           const planned=getPlanQty(id)>0,button=card.querySelector(".plan-primary"),widget=card.querySelector(".plan-widget");
-          const item=state.database.all.find(x=>x.id===id);button.classList.toggle("active",planned);button.textContent=planned?tr("✓ 予定に登録済み","✓ Added"):item?.closed?tr("受付終了","Closed"):tr("＋ 持込予定に追加","＋ Add to list");button.disabled=!!item?.closed&&!planned;button.setAttribute("aria-label",`持ち込み予定${planned?"から削除":"に追加"}`);
+          const item=state.database.all.find(x=>x.id===id);button.classList.toggle("active",planned);button.textContent=planned?"✓":item?.closed?"−":"＋";button.disabled=!!item?.closed&&!planned;button.setAttribute("aria-label",`${item?.name||""}を持ち込み予定${planned?"から削除":"に追加"}`);
           widget.replaceChildren();
           if(planned)widget.append(createQuantityRow(id,getPlanQty(id)));
         });
