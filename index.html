@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fffaf5">
+  <meta name="theme-color" content="#15171c">
   <meta name="description" content="秋葉原のトレカキングダムで、ポケモンカード・BOX・PSA鑑定品の買取価格をかんたん検索。持ち込み予定の枚数と概算合計も確認できます。">
   <meta name="robots" content="index,follow">
   <meta property="og:type" content="website">
@@ -22,11 +22,12 @@
   <meta name="twitter:image" content="https://mocha0908.github.io/toreka/og-image.png">
   <title>トレカキングダム 買取額検索</title>
   <link rel="canonical" href="https://mocha0908.github.io/toreka/">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="https://mocha0908.github.io/TCK-kaitori/assets/tck-logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://mocha0908.github.io/TCK-kaitori/assets/tck-theme.css">
   <style>
     :root {
       color-scheme: light;
@@ -218,6 +219,13 @@
     @media(max-width:480px){.header-inner,.sticky-inner{padding-left:10px;padding-right:10px}.main{padding:8px 10px}.card{grid-template-columns:72px minmax(0,1fr)}.card-image-wrap{width:72px;height:95px}.card-name{font-size:13px}.plan-primary{min-height:38px}.store-guide-hours{font-size:12px}.notice{font-size:11px}}
     input[type=search]::-webkit-search-cancel-button{display:none}.history-chip,.history-delete{min-height:30px}.plan-bar.empty{display:none}.store-guide{padding:6px 10px;margin-bottom:6px}.store-guide-hours{font-weight:900}.store-guide-hours.closed-now{color:#a43b3b}.notice{padding:5px 8px;margin-bottom:5px}.same-name{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}.card-image-wrap:focus-within{outline:2px solid var(--brand)}.has-search .history{display:none}.store-guide-details{font-size:11px}.store-guide-details summary{cursor:pointer}.store-guide-details .notice{margin:3px 0}.card-name{overflow-wrap:anywhere}
     @media(max-width:480px){.app-header{padding:8px 0 4px}.brand-row{margin-bottom:5px}.sticky-inner{padding:4px 10px}.search-help{display:none}.toolbar{margin-top:3px}.status-strip{padding:3px 0}.notice{font-size:10px}.store-guide-title{display:none}.store-guide-hours{font-size:12px}.store-guide-deadlines{font-size:10px}.card{padding:8px}.card-image-wrap{width:76px;height:100px}.card-name{font-size:13px}}
+    /* Unified TCK design */
+    html{--brand:var(--tck-button);--brand-dark:var(--tck-black);--brand-soft:var(--tck-warn-bg);--bg:var(--tck-bg);--surface:var(--tck-surface);--text:var(--tck-text);--muted:var(--tck-muted);--line:var(--tck-line);--warning:var(--tck-warn);--warning-bg:var(--tck-warn-bg)}
+    html[data-theme="dark"]{--brand:var(--tck-button);--brand-dark:var(--tck-gold);--brand-soft:var(--tck-warn-bg);--bg:var(--tck-bg);--surface:var(--tck-surface);--text:var(--tck-text);--muted:var(--tck-muted);--line:var(--tck-line)}
+    .app-header{background:var(--tck-black);color:#fff;padding:10px 0 8px}.brand-row{margin-bottom:8px}.brand-title{color:#fff;font-size:16px}.brand-sub{color:#d7d8da}.brand .tck-logo{width:140px}.search-shell{border:1px solid var(--tck-gold);box-shadow:none}.search-submit,.tab.active,.plan-primary,.open-plan,.plan-map-button{background:var(--tck-button);color:var(--tck-on-button);box-shadow:none}.plan-primary.active{background:var(--tck-warn-bg);color:var(--tck-warn)}.open-plan{background:var(--tck-gold);color:var(--tck-black)}.sticky-tools{box-shadow:none}.history{display:none}.main{padding-top:6px}
+    .store-summary{margin:0 0 6px;border:1px solid var(--tck-line);border-radius:10px;background:var(--tck-surface);overflow:hidden}.store-summary>summary{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;background:var(--tck-open-bg);color:var(--tck-open);font-weight:800;font-size:12px}.store-summary[data-state="closed"]>summary{background:var(--tck-closed-bg);color:var(--tck-closed)}.store-summary[data-state="partial"]>summary,.store-summary[data-state="early"]>summary{background:var(--tck-warn-bg);color:var(--tck-warn)}.store-summary .store-guide{margin:0;border:none}.store-summary .notice{margin:4px 8px}.store-summary .store-guide-title{display:none}
+    .cards:not(.block-view){grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:90px minmax(0,1fr);padding:10px;min-height:118px;border-radius:12px}.card-image-wrap{width:90px;height:118px}.card-content{position:relative;padding-right:48px}.card-name{font-size:16px;line-height:1.35}.card-code{font-size:12px;font-weight:650}.price{font-size:24px;line-height:1.2;color:var(--tck-text)}.price-label{margin-top:4px}.plan-primary{position:absolute;right:0;top:35px;width:44px;min-height:44px;margin:0;padding:0;font-size:22px;border-radius:9px}.plan-widget{margin-right:-48px}.market-details{margin-top:5px}.cards.block-view .card-content{padding-right:0}.cards.block-view .plan-primary{position:static;width:100%;font-size:18px;margin-top:5px}.cards.block-view .plan-widget{margin-right:0}.state-closed{background:var(--tck-closed-bg)}.state-closed .price{color:var(--tck-closed)}.state-new .capped-badge{background:var(--tck-down-bg);color:var(--tck-down)}.state-change .capped-badge{background:var(--tck-up-bg);color:var(--tck-up)}.plan-bar{background:var(--tck-black)}.plan-disclaimer{font-size:10px;color:#d9d9db;margin-top:3px}.view-toggle,.filter-toggle,.status-chip{min-height:38px}
+    @media(max-width:480px){.brand .tck-logo{width:106px}.brand-title{font-size:14px}.brand-sub{display:none}.card{grid-template-columns:74px minmax(0,1fr);padding:9px;min-height:103px}.card-image-wrap{width:74px;height:100px}.card-name{font-size:14px}.price{font-size:22px}.store-summary>summary{font-size:11px}.status-chip{padding:5px 8px}.app-header{padding:6px 0}.plan-disclaimer{font-size:10px}}
   </style>
 </head>
 <body>
@@ -225,7 +233,7 @@
     <div class="header-inner">
       <div class="brand-row">
         <div class="brand">
-          <div class="brand-mark">TK</div>
+          <img class="tck-logo" src="https://mocha0908.github.io/TCK-kaitori/assets/tck-logo.svg" alt="トレカキングダム">
           <div><h1 class="brand-title">買取額検索</h1><div class="brand-sub">トレカキングダム</div></div>
         </div>
         <div class="brand-actions"><button class="lang-btn" id="languageToggle" type="button">EN</button><button class="icon-btn" id="themeToggle" type="button" aria-label="表示テーマを切り替える">☾</button></div>
@@ -233,7 +241,7 @@
       <form id="searchForm" role="search">
         <div class="search-shell">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input id="keyword" type="search" autocomplete="off" enterkeyhint="search" autofocus placeholder="カード名・型番を入力">
+          <input id="keyword" type="search" autocomplete="off" enterkeyhint="search" placeholder="カード名・型番を入力">
           <button class="clear-search" id="clearSearch" type="button" aria-label="検索をクリア">×</button>
           <button class="search-submit" type="submit">検索</button>
         </div>
@@ -273,6 +281,7 @@
 
   <main class="main">
     <div class="history" id="history"></div>
+    <details class="store-summary" id="storeSummary"><summary><span id="storeSummaryLabel">受付状況を確認中</span><span id="storeSummaryStamp">詳細 ▾</span></summary>
     <div class="notice" id="portalNotice" hidden style="display:none" role="status"><span>ⓘ</span><span id="portalNoticeText"></span></div>
     <div class="notice"><span>ⓘ</span><span>表示価格は更新時点の価格です。相場・在庫状況や買取上限到達により、減額または返却となる場合があります。</span></div>
     <section class="store-guide" aria-label="店舗営業時間とアクセス">
@@ -282,13 +291,13 @@
         <div class="store-guide-deadlines">未鑑定カード 17:00受付終了 ／ BOX 18:00受付終了</div>
       </div>
       <a class="access-button" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%88%E3%83%AC%E3%82%AB%E3%82%AD%E3%83%B3%E3%82%B0%E3%83%80%E3%83%A0%20%E7%A7%8B%E8%91%89%E5%8E%9F" target="_blank" rel="noopener noreferrer">アクセス ↗</a>
-    </section>
+    </section></details>
     <div class="cards" id="cards"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
     <div class="sentinel" id="sentinel"></div>
   </main>
 
   <div class="plan-bar" id="planBar">
-    <div class="plan-summary"><div class="plan-count" id="planSummaryCount">持ち込み予定 0点</div><div class="plan-total" id="planSummaryTotal">¥0<small>概算</small></div></div>
+    <div class="plan-summary"><div class="plan-count" id="planSummaryCount">持ち込み予定 0点</div><div class="plan-total" id="planSummaryTotal">¥0<small>概算</small></div><div class="plan-disclaimer" id="planDisclaimer">実際の金額は店頭査定で決まります。</div></div>
     <button class="open-plan" id="openPlan" type="button">予定を見る</button>
   </div>
   <div class="modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle">
@@ -442,8 +451,8 @@
       function snapshot(item){return {id:item.id,type:item.type,name:item.name,code:item.code,rarity:item.rarity,image:item.image,price:item.price,priceDisplay:item.priceDisplay,closed:item.closed,ask:item.ask};}
       function reconcilePlan(notify){let changed=0,ended=0;const seen=new Set();state.plan=state.plan.map(entry=>{const id=migrateOldId(entry.id);const direct=state.database.all.find(item=>item.id===id);const candidates=direct?[]:state.database.all.filter(item=>[item.legacyId,item.legacyImage,item.legacyGrade].includes(entry.id));const item=direct||(candidates.length===1?candidates[0]:null);if(!item)return {...entry,id};const status=item.closed?"closed":item.ask?"ask":"open";if(entry.lastStatus&&entry.lastStatus!==status&&item.closed)ended++;if(entry.lastStatus&&item.price!==entry.lastPrice&&item.price!==null&&entry.lastPrice!==null)changed++;return {...entry,id:item.id,baselinePrice:entry.baselinePrice??item.price,lastPrice:item.price,lastStatus:status,snapshot:snapshot(item)};}).filter(e=>{if(seen.has(e.id))return false;seen.add(e.id);return true;});savePlan();if(notify&&(changed||ended))showToast(tr(`持込予定：価格変更 ${changed}件・受付終了 ${ended}件`,`Your list: ${changed} price changes, ${ended} closed`));}
       function effectiveStore(store){if(!store)return null;const today=japanDate();return (store.schedule||[]).find(x=>x.date===today)||(store.schedule||[]).find(x=>x.date==="通常")||store;}
-      function renderStore(){const h=effectiveStore(state.store);if(!h)return;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());const minutes=t=>String(t||'').split(':').map(Number).reduce((a,b)=>a*60+b,0);const now=minutes(parts),open=minutes(h.open),close=minutes(h.close);const a=[["PSA",h.psaDeadline||"18:00"],["BOX",h.boxDeadline||"18:00"],[tr("素体","Raw"),h.sotaiDeadline||"17:00"]];const allEnded=h.closed||now>=close||a.every(x=>now>=minutes(x[1]));const early=now<open;const label=h.closed?tr("本日休業","Closed today"):allEnded?tr("本日の買取受付終了","Buyback closed today"):early?tr("受付開始前","Before opening"):tr("買取受付中","Buyback open");const heading=document.querySelector('.store-guide-hours');heading.textContent=`${label} ｜ ${h.open}–${h.close}`;heading.classList.toggle('closed-now',allEnded);document.querySelector('.store-guide-deadlines').textContent=h.closed?tr('本日の買取受付はありません','No buyback today'):a.map(x=>`${x[0]} ${now>=minutes(x[1])?tr('終了','Closed'):'〜'+x[1]}`).join(' ／ ')+(h.note?` ／ ${h.note}`:'');document.querySelector('.plan-visit-guide strong').textContent=heading.textContent;document.querySelector('.plan-visit-guide span').textContent=document.querySelector('.store-guide-deadlines').textContent;}
-      function renderPortalNotice(){const m=state.manifest;if(!m)return;const date=text(m.portal_date),stamp=m.updatedAt?new Intl.DateTimeFormat(state.lang==="en"?"en-GB":"ja-JP",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(m.updatedAt)):date;const notice=el("portalNotice");notice.hidden=false;notice.style.display="flex";el("portalNoticeText").textContent=date===japanDate()?tr(`最終公開：${stamp}（日本時間）`,`Published: ${stamp} JST`):tr(`前回の受付情報（${date}）です。現在の状況は店頭でご確認ください。`,`Previous buyback data (${date}). Please confirm in store.`);}
+      function renderStore(){const h=effectiveStore(state.store);if(!h)return;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());const minutes=t=>String(t||'').split(':').map(Number).reduce((a,b)=>a*60+b,0);const now=minutes(parts),open=minutes(h.open),close=minutes(h.close);const a=[["PSA",h.psaDeadline||"18:00"],["BOX",h.boxDeadline||"18:00"],[tr("素体","Raw"),h.sotaiDeadline||"17:00"]];const allEnded=h.closed||now>=close||a.every(x=>now>=minutes(x[1]));const early=now<open;const label=h.closed?tr("本日休業","Closed today"):allEnded?tr("本日の買取受付終了","Buyback closed today"):early?tr("受付開始前","Before opening"):tr("買取受付中","Buyback open");const partial=!allEnded&&!early&&a.some(x=>now>=minutes(x[1]));const banner=el("storeSummary");banner.dataset.state=allEnded?"closed":early?"early":partial?"partial":"open";el("storeSummaryLabel").textContent=(partial?tr("一部の買取受付終了","Some buyback categories closed"):label)+" ｜ "+h.open+"–"+h.close;el("planDisclaimer").textContent=tr("実際の金額は店頭査定で決まります。","Final offer determined in store.");const heading=document.querySelector('.store-guide-hours');heading.textContent=`${label} ｜ ${h.open}–${h.close}`;heading.classList.toggle('closed-now',allEnded);document.querySelector('.store-guide-deadlines').textContent=h.closed?tr('本日の買取受付はありません','No buyback today'):a.map(x=>`${x[0]} ${now>=minutes(x[1])?tr('終了','Closed'):'〜'+x[1]}`).join(' ／ ')+(h.note?` ／ ${h.note}`:'');document.querySelector('.plan-visit-guide strong').textContent=heading.textContent;document.querySelector('.plan-visit-guide span').textContent=document.querySelector('.store-guide-deadlines').textContent;}
+      function renderPortalNotice(){const m=state.manifest;if(!m)return;const date=text(m.portal_date),stamp=m.updatedAt?new Intl.DateTimeFormat(state.lang==="en"?"en-GB":"ja-JP",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(m.updatedAt)):date;el("storeSummaryStamp").textContent=date===japanDate()?tr("公開 "+stamp+" ▾","Published "+stamp+" ▾"):tr("前回情報・要確認 ▾","Previous data ▾");const notice=el("portalNotice");notice.hidden=false;notice.style.display="flex";el("portalNoticeText").textContent=date===japanDate()?tr(`最終公開：${stamp}（日本時間）`,`Published: ${stamp} JST`):tr(`前回の受付情報（${date}）です。現在の状況は店頭でご確認ください。`,`Previous buyback data (${date}). Please confirm in store.`);}
        async function loadData({silent=false}={}) {
         if(state.isFetching)return;
         state.isFetching=true;
@@ -580,6 +589,7 @@
         });
         const sort=el("sortSelect").value;
         state.filtered.sort((a,b)=>{
+          if(sort==="default"&&!tokens.length&&state.status==="all"&&state.tab!=="plan"){const rank=x=>x.closed?4:x.portalChange==="新規"?0:x.portalChange==="価格変更"&&x.price>x.oldPrice?1:x.portalChange==="価格変更"?2:3;const d=rank(a)-rank(b);if(d)return d;}
           if(sort==="desc")return (b.price??-Infinity)-(a.price??-Infinity);
           if(sort==="asc")return (a.price??Infinity)-(b.price??Infinity);
           if(sort==="name_asc")return a.name.localeCompare(b.name,"ja");
@@ -657,11 +667,11 @@
 
   const name=document.createElement("h2");
   name.className="card-name";
-  name.textContent=item.name;
+  name.textContent=item.type==="素体"?item.name.replace(/【[^】]*】|\{[^}]*\}|\[[^\]]*\]/g,"").trim():item.name;
 
   const code=document.createElement("div");
   code.className="card-code";
-  code.textContent=item.code||(item.type==="PSA10"?tr("型番未登録","No card number"):"");
+  code.textContent=[item.code,item.type==="素体"?((item.name.match(/\[([^\]]+)\]/)||[])[1]||""):""].filter(Boolean).join(" ／ ");
 
   const label=document.createElement("div");
   label.className="price-label";
@@ -680,13 +690,13 @@
     badge.textContent=item.closed?tr("買取受付終了","Buyback closed"):item.ask?tr("価格は店頭で確認","Ask in store"):item.portalChange==="新規"?tr("新規買取開始","New buyback"):item.portalChange==="価格変更"?tr("買取価格変更済み","Price changed"):tr("価格変動・受付終了の可能性あり","Price may change");
     content.append(badge);
   }
-  if(item.portalChange==="価格変更"&&item.oldPrice!==null&&item.price!==null){const diff=item.price-item.oldPrice;const d=document.createElement("div");d.className="price-delta";d.textContent=`${tr("変更前","Before")} ¥${item.oldPrice.toLocaleString()} / ${diff>=0?"+":"−"}¥${Math.abs(diff).toLocaleString()} (${item.oldPrice?((diff/item.oldPrice)*100).toFixed(1):"—"}%)`;content.append(d);}
+  if(item.portalChange==="価格変更"&&item.oldPrice!==null&&item.price!==null){const diff=item.price-item.oldPrice;const d=document.createElement("div");d.className="price-delta "+(diff>=0?"up":"down");d.textContent=`${tr("変更前","Before")} ¥${item.oldPrice.toLocaleString()} / ${diff>=0?"↑ +":"↓ −"}¥${Math.abs(diff).toLocaleString()} (${item.oldPrice?((diff/item.oldPrice)*100).toFixed(1):"—"}%)`;content.append(d);}
 
   const planned=getPlanQty(item.id)>0;
   const planButton=document.createElement("button");
   planButton.type="button";
   planButton.className=`plan-primary${planned?" active":""}`;
-  planButton.textContent=planned?tr("✓ 予定に登録済み","✓ Added"):item.closed?tr("受付終了","Closed"):tr("＋ 持込予定に追加","＋ Add to list");
+  planButton.textContent=planned?"✓":item.closed?"−":"＋";
   planButton.disabled=item.closed&&!planned;
   planButton.setAttribute("aria-label",`${item.name}を持ち込み予定${planned?"から削除":"に追加"}`);
   planButton.addEventListener("click",()=>togglePlan(item.id));
