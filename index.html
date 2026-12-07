@@ -338,6 +338,7 @@
     @media(max-width:640px){.brand .tck-logo{width:112px}}
     @media(max-width:360px){.brand .tck-logo{width:96px}}
     .search-pagination{display:grid;justify-items:center;gap:8px;padding:18px 0 10px}.search-pagination [hidden]{display:none!important}.load-more{min-height:44px;border:1px solid var(--tck-gold);border-radius:9px;background:var(--tck-surface);color:var(--tck-text);font-weight:750;font-size:13px;padding:0 28px;cursor:pointer}.load-more:disabled{opacity:.55;cursor:wait}.search-limit-notice{color:var(--tck-muted);font-size:12px;text-align:center;margin:0;line-height:1.6}
+    .security-gate{padding:12px 14px;margin:0 0 12px;border:1px solid var(--tck-line);border-radius:10px;background:var(--tck-surface);color:var(--tck-text);text-align:center}.security-gate[hidden],.security-gate [hidden]{display:none!important}.security-gate p{font-size:12px;font-weight:650;margin:0 0 8px}.security-gate button{border:1px solid var(--tck-gold);border-radius:8px;background:var(--tck-button);color:var(--tck-on-button);min-height:38px;padding:0 14px;font-size:12px;font-weight:700;cursor:pointer}#securityWidget{display:flex;justify-content:center;max-width:100%;overflow:hidden}
   </style>
 </head>
 <body>
@@ -407,6 +408,7 @@
       <a class="access-button" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%88%E3%83%AC%E3%82%AB%E3%82%AD%E3%83%B3%E3%82%B0%E3%83%80%E3%83%A0%20%E7%A7%8B%E8%91%89%E5%8E%9F" target="_blank" rel="noopener noreferrer">アクセス ↗</a>
     </section></details>
     </div>
+    <section class="security-gate" id="securityGate" hidden aria-live="polite"><p id="securityMessage"></p><div id="securityWidget"></div><button type="button" id="securityRetry" hidden></button></section>
     <div class="cards" id="cards"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
     <div class="search-pagination" id="sentinel"><button id="loadMore" class="load-more" type="button" hidden></button><p id="searchLimitNotice" class="search-limit-notice" hidden></p></div>
   </main>
@@ -448,6 +450,16 @@
     (() => {
       "use strict";
       const SEARCH_API = "https://tck-customer-search.sengoku-akb.workers.dev";
+      const BOT_SITEKEY="0x4AAAAAAGj53WANVa_m097A";
+      const BOT_STORAGE="tck_customer_verified_v1";
+      let securitySession=null,securityPending=null,turnstileLoader=null;
+      try{securitySession=JSON.parse(sessionStorage.getItem(BOT_STORAGE)||"null");}catch{}
+      function clearSecuritySession(){securitySession=null;try{sessionStorage.removeItem(BOT_STORAGE);}catch{}}
+      function renderSecurityGate(message,retry=false){const gate=el("securityGate");gate.hidden=false;el("securityMessage").textContent=message;el("securityRetry").hidden=!retry;el("securityRetry").textContent=tr("再試行","Try again");}
+      function loadTurnstile(){if(window.turnstile)return Promise.resolve(window.turnstile);if(turnstileLoader)return turnstileLoader;turnstileLoader=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=()=>window.turnstile?resolve(window.turnstile):reject(Error("Verification unavailable"));script.onerror=()=>reject(Error("Verification unavailable"));document.head.append(script);});return turnstileLoader;}
+      function validSecuritySession(){return typeof securitySession?.token==="string"&&Number(securitySession.expiresAt)>Date.now()+15000;}
+      async function ensureSecuritySession(){if(validSecuritySession())return securitySession.token;if(securityPending)return securityPending;securityPending=(async()=>{let widget,ts;renderSecurityGate(tr("安全な接続を確認しています…","Checking your connection…"));try{ts=await loadTurnstile();const token=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("Verification timed out")),90000);const finish=(fn,v)=>{clearTimeout(timer);fn(v);};try{widget=ts.render("#securityWidget",{sitekey:BOT_SITEKEY,action:"customer_search",appearance:"interaction-only",execution:"execute",theme:state.theme==="dark"?"dark":"light",size:"flexible",callback:t=>finish(resolve,t),"error-callback":()=>{finish(reject,Error("Verification failed"));return true;},"expired-callback":()=>finish(reject,Error("Verification expired"))});ts.execute(widget);}catch(e){finish(reject,e);}});const response=await fetch(SEARCH_API+"/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token}),cache:"no-store"});if(!response.ok){const e=Error("Verification failed");e.status=response.status;throw e;}const data=await response.json();if(typeof data.token!=="string"||!Number.isFinite(data.expiresAt))throw Error("Verification failed");securitySession=data;try{sessionStorage.setItem(BOT_STORAGE,JSON.stringify(data));}catch{}el("securityGate").hidden=true;return data.token;}catch(e){clearSecuritySession();renderSecurityGate(tr("接続を確認できませんでした。再試行してください。","Could not verify your connection. Please try again."),true);throw e;}finally{if(ts&&widget!==undefined){try{ts.reset(widget);ts.remove(widget);}catch{}}}})();try{return await securityPending;}finally{securityPending=null;}}
+
       const CATEGORIES=["psa","box","sotai"];
       const SEARCH_LOG_URL = ""; // 検索ログ受信.gsを公開後、ウェブアプリURLをここに設定
       const VALID_STATUSES = new Set(["掲載","注意","強化","超強化","受付終了"]);
@@ -569,7 +581,7 @@
       function categoryOfId(id){return id.startsWith("PSA10::")?"psa":id.startsWith("BOX::")?"box":id.startsWith("素体::")?"sotai":null;}
       function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
       function migrateOldId(id){const m=id.match(/^(PSA10|BOX|素体)::id::(.+)$/);return m?`${m[1]}::pub::${fnv((m[1]==="PSA10"?"PSA":m[1])+"|id:"+m[2])}`:id;}
-      async function fetchJson(url,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const response=await fetch(url,{...options,cache:"no-store",signal:controller.signal});if(!response.ok){const error=Error("HTTP "+response.status);error.status=response.status;throw error;}return await response.json();}finally{clearTimeout(timer);}}
+      async function fetchJson(url,options={},retried=false){const protectedRequest=url.startsWith(SEARCH_API+"/search")||url.startsWith(SEARCH_API+"/plan");const token=protectedRequest?await ensureSecuritySession():null;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const response=await fetch(url,{...options,headers:{...(options.headers||{}),...(token?{"Authorization":"Bearer "+token}:{})},cache:"no-store",signal:controller.signal});if(response.status===401&&protectedRequest&&!retried){clearSecuritySession();return fetchJson(url,options,true);}if(!response.ok){const error=Error("HTTP "+response.status);error.status=response.status;throw error;}return await response.json();}finally{clearTimeout(timer);}}
       const categoryType=cat=>({psa:"PSA10",box:"BOX",sotai:"素体"}[cat]);
       function rebuildAll(){state.database.all=[...new Map([...state.planRows.values(),...state.filtered].map(item=>[item.id,item])).values()];}
       async function refreshSavedPlan(notify){if(!state.plan.length){state.planRows.clear();rebuildAll();return;}const ids=state.plan.map(x=>migrateOldId(x.id));const chunks=[];for(let i=0;i<ids.length;i+=30)chunks.push(ids.slice(i,i+30));const results=await Promise.all(chunks.map(ids=>fetchJson(SEARCH_API+"/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})})));const rows=new Map();for(const r of results)for(const {category,item} of r.items||[]){const x=formatItem(item,0,categoryType(category));rows.set(x.id,x);}for(const entry of state.plan){if(!ids.includes(migrateOldId(entry.id))&&state.planRows.has(entry.id))rows.set(entry.id,state.planRows.get(entry.id));}state.planRows=rows;rebuildAll();reconcilePlan(notify);}
@@ -593,6 +605,7 @@
         }catch(error){if(!state.manifest)renderError(error);else if(silent)showToast(searchFailure(error));}finally{state.isFetching=false;}
       }
       function bind() {
+        el("securityRetry").addEventListener("click",()=>{clearSecuritySession();location.reload();});
         document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{if(!button.disabled)selectTab(button.dataset.tab)}));
         el("searchForm").addEventListener("submit",event=>{event.preventDefault();saveHistory();applyFilters();el("keyword").blur()});
         el("keyword").addEventListener("input",()=>{updateClear();clearTimeout(state.debounce);state.debounce=setTimeout(applyFilters,450)});
