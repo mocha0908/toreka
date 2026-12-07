@@ -22,12 +22,12 @@
   <meta name="twitter:image" content="https://mocha0908.github.io/toreka/og-image.png">
   <title>トレカキングダム 買取額検索</title>
   <link rel="canonical" href="https://mocha0908.github.io/toreka/">
-  <link rel="icon" href="https://mocha0908.github.io/TCK-kaitori/assets/tck-logo.svg" type="image/svg+xml">
+  <link rel="icon" href="./tck-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://mocha0908.github.io/TCK-kaitori/assets/tck-theme.css">
+  <link rel="stylesheet" href="./tck-theme.css">
   <style>
     :root {
       color-scheme: light;
@@ -337,6 +337,7 @@
     .brand .tck-logo{background:transparent!important;border-radius:0;padding:0;width:152px;filter:none;object-fit:contain}
     @media(max-width:640px){.brand .tck-logo{width:112px}}
     @media(max-width:360px){.brand .tck-logo{width:96px}}
+    .search-pagination{display:grid;justify-items:center;gap:8px;padding:18px 0 10px}.search-pagination [hidden]{display:none!important}.load-more{min-height:44px;border:1px solid var(--tck-gold);border-radius:9px;background:var(--tck-surface);color:var(--tck-text);font-weight:750;font-size:13px;padding:0 28px;cursor:pointer}.load-more:disabled{opacity:.55;cursor:wait}.search-limit-notice{color:var(--tck-muted);font-size:12px;text-align:center;margin:0;line-height:1.6}
   </style>
 </head>
 <body>
@@ -407,7 +408,7 @@
     </section></details>
     </div>
     <div class="cards" id="cards"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
-    <div class="sentinel" id="sentinel"></div>
+    <div class="search-pagination" id="sentinel"><button id="loadMore" class="load-more" type="button" hidden></button><p id="searchLimitNotice" class="search-limit-notice" hidden></p></div>
   </main>
 
   <div class="plan-bar" id="planBar">
@@ -446,7 +447,7 @@
   <script>
     (() => {
       "use strict";
-      const FEED_BASE = "https://mocha0908.github.io/TCK-kaitori/feeds/public/";
+      const SEARCH_API = "https://tck-customer-search.sengoku-akb.workers.dev";
       const CATEGORIES=["psa","box","sotai"];
       const SEARCH_LOG_URL = ""; // 検索ログ受信.gsを公開後、ウェブアプリURLをここに設定
       const VALID_STATUSES = new Set(["掲載","注意","強化","超強化","受付終了"]);
@@ -460,7 +461,7 @@
         plan:readPlan(),
         debounce:null, toastTimer:null, searchLogTimer:null, lastLoggedSearch:"",
         refreshTimer:null, lastFetchAt:0, isFetching:false, modalReturnFocus:null,
-        manifest:null, loaded:new Set(), cache:new Map(), pending:new Map(), filterVersion:0,
+        manifest:null, dataVersion:null, filterVersion:0, planRows:new Map(), resultPage:0, resultTotal:0, hasMore:false, truncated:false, pageLoading:false, searchLoading:false, rarityValues:[], categoryCounts:{},
         status:"all", lang:localStorage.getItem("tck_public_lang")||"ja", store:null
       };
       const el = id => document.getElementById(id);
@@ -568,52 +569,41 @@
       function categoryOfId(id){return id.startsWith("PSA10::")?"psa":id.startsWith("BOX::")?"box":id.startsWith("素体::")?"sotai":null;}
       function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
       function migrateOldId(id){const m=id.match(/^(PSA10|BOX|素体)::id::(.+)$/);return m?`${m[1]}::pub::${fnv((m[1]==="PSA10"?"PSA":m[1])+"|id:"+m[2])}`:id;}
-      async function fetchJson(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const r=await fetch(url,{cache:"no-store",signal:controller.signal});if(!r.ok)throw Error(`HTTP ${r.status}`);return await r.json();}finally{clearTimeout(timer);}}
-      async function fetchCategory(manifest,cat){const meta=manifest.categories[cat];if(!meta||!meta.count)return [];const key=cat+":"+meta.version;const cached=state.cache.get(key);if(cached)return cached;if(state.pending.has(key))return state.pending.get(key);const promise=(async()=>{const data=await fetchJson(FEED_BASE+meta.path+"?v="+encodeURIComponent(meta.version));if(data.version!==meta.version||!Array.isArray(data.items)||data.items.length!==meta.count)throw Error("公開データのバージョン不一致");state.cache.set(key,data.items);return data.items;})();state.pending.set(key,promise);try{return await promise;}finally{state.pending.delete(key);}}
-      function hydrateCategory(cat,rows){const type={psa:"PSA10",box:"BOX",sotai:"素体"}[cat];state.database[cat]=rows.map((r,n)=>formatItem(r,n,type));state.loaded.add(cat);}
-      function rebuildAll(){state.database.all=CATEGORIES.flatMap(k=>state.database[k]);const counts=new Map();for(const x of state.database.all){const k=x.type+'|'+normalize(x.name);counts.set(k,(counts.get(k)||0)+1)}for(const x of state.database.all)x.sameName=counts.get(x.type+'|'+normalize(x.name))||1;}
-      function pruneCache(){if(state.manifest){const keep=new Set(CATEGORIES.map(k=>k+":"+state.manifest.categories[k]?.version));for(const key of state.cache.keys())if(!keep.has(key))state.cache.delete(key);}}
-      async function ensureLoaded(cats){const m=state.manifest;if(!m)return;const need=[...new Set(cats)].filter(cat=>CATEGORIES.includes(cat)&&!state.loaded.has(cat));if(!need.length)return;const results=await Promise.all(need.map(cat=>fetchCategory(m,cat)));if(state.manifest!==m)return;need.forEach((cat,i)=>hydrateCategory(cat,results[i]));rebuildAll();reconcilePlan(false);}
+      async function fetchJson(url,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const response=await fetch(url,{...options,cache:"no-store",signal:controller.signal});if(!response.ok){const error=Error("HTTP "+response.status);error.status=response.status;throw error;}return await response.json();}finally{clearTimeout(timer);}}
+      const categoryType=cat=>({psa:"PSA10",box:"BOX",sotai:"素体"}[cat]);
+      function rebuildAll(){state.database.all=[...new Map([...state.planRows.values(),...state.filtered].map(item=>[item.id,item])).values()];}
+      async function refreshSavedPlan(notify){if(!state.plan.length){state.planRows.clear();rebuildAll();return;}const ids=state.plan.map(x=>migrateOldId(x.id));const chunks=[];for(let i=0;i<ids.length;i+=30)chunks.push(ids.slice(i,i+30));const results=await Promise.all(chunks.map(ids=>fetchJson(SEARCH_API+"/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})})));const rows=new Map();for(const r of results)for(const {category,item} of r.items||[]){const x=formatItem(item,0,categoryType(category));rows.set(x.id,x);}for(const entry of state.plan){if(!ids.includes(migrateOldId(entry.id))&&state.planRows.has(entry.id))rows.set(entry.id,state.planRows.get(entry.id));}state.planRows=rows;rebuildAll();reconcilePlan(notify);}
+      function searchUrl(page){const p=new URLSearchParams({cat:state.tab,q:el("keyword").value.trim(),status:state.status,sort:el("sortSelect").value,rarity:el("raritySelect").dataset.restore||el("raritySelect").value,min:el("minPrice").value,max:el("maxPrice").value,lang:state.lang,page:String(page)});return SEARCH_API+"/search?"+p.toString();}
+      function searchFailure(error){return error?.status===429?tr("アクセスが集中しています。少し時間をおいて再度検索してください。","Too many requests. Please try again shortly."):tr("データ取得に失敗しました。再度お試しください。","Unable to load data. Please retry.");}
       function snapshot(item){return {id:item.id,type:item.type,name:item.name,originalName:item.originalName,code:item.code,rarity:item.rarity,image:item.image,price:item.price,priceDisplay:item.priceDisplay,closed:item.closed,ask:item.ask};}
       function reconcilePlan(notify){let changed=0,ended=0;const seen=new Set();state.plan=state.plan.map(entry=>{const id=migrateOldId(entry.id);const direct=state.database.all.find(item=>item.id===id);const candidates=direct?[]:state.database.all.filter(item=>[item.legacyId,item.legacyImage,item.legacyGrade].includes(entry.id));const item=direct||(candidates.length===1?candidates[0]:null);if(!item)return {...entry,id};const status=item.closed?"closed":item.ask?"ask":"open";if(entry.lastStatus&&entry.lastStatus!==status&&item.closed)ended++;if(entry.lastStatus&&item.price!==entry.lastPrice&&item.price!==null&&entry.lastPrice!==null)changed++;return {...entry,id:item.id,baselinePrice:entry.baselinePrice??item.price,lastPrice:item.price,lastStatus:status,snapshot:snapshot(item)};}).filter(e=>{if(seen.has(e.id))return false;seen.add(e.id);return true;});savePlan();if(notify&&(changed||ended))showToast(tr(`持込予定：価格変更 ${changed}件・受付終了 ${ended}件`,`Your list: ${changed} price changes, ${ended} closed`));}
       function effectiveStore(store){if(!store)return null;const today=japanDate();return (store.schedule||[]).find(x=>x.date===today)||(store.schedule||[]).find(x=>x.date==="通常")||store;}
       function renderStore(){const h=effectiveStore(state.store);if(!h)return;const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());const minutes=t=>String(t||'').split(':').map(Number).reduce((a,b)=>a*60+b,0);const now=minutes(parts),open=minutes(h.open),close=minutes(h.close);const a=[["PSA",h.psaDeadline||"18:00"],["BOX",h.boxDeadline||"18:00"],[tr("素体","Raw"),h.sotaiDeadline||"17:00"]];const allEnded=h.closed||now>=close||a.every(x=>now>=minutes(x[1]));const early=now<open;const label=h.closed?tr("本日休業","Closed today"):allEnded?tr("本日の買取受付終了","Buyback closed today"):early?tr("受付開始前","Before opening"):tr("買取受付中","Buyback open");const partial=!allEnded&&!early&&a.some(x=>now>=minutes(x[1]));const banner=el("storeSummary");banner.dataset.state=allEnded?"closed":early?"early":partial?"partial":"open";el("storeSummaryLabel").textContent=(partial?tr("一部の買取受付終了","Some buyback categories closed"):label)+" ｜ "+h.open+"–"+h.close;el("planDisclaimer").textContent=tr("実際の金額は店頭査定で決まります。","Final offer determined in store.");const heading=document.querySelector('.store-guide-hours');heading.textContent=`${label} ｜ ${h.open}–${h.close}`;heading.classList.toggle('closed-now',allEnded);document.querySelector('.store-guide-deadlines').textContent=h.closed?tr('本日の買取受付はありません','No buyback today'):a.map(x=>`${x[0]} ${now>=minutes(x[1])?tr('終了','Closed'):'〜'+x[1]}`).join(' ／ ')+(h.note?` / ${state.lang==="en"?(h.note_en||englishProductName(h.note)):h.note}`:'');document.querySelector('.plan-visit-guide strong').textContent=heading.textContent;document.querySelector('.plan-visit-guide span').textContent=document.querySelector('.store-guide-deadlines').textContent;}
       function renderPortalNotice(){const m=state.manifest;if(!m)return;const stale=m.portal_stale===true||text(m.portal_date)!==japanDate();el("storeSummary").dataset.portalStale=String(stale);el("storeSummaryStamp").textContent=stale?tr("受付情報要確認 ▾","Check status ▾"):tr("詳細 ▾","Details ▾");const notice=el("portalNotice");notice.hidden=!stale;notice.style.display=stale?"flex":"none";el("portalNoticeText").textContent=stale?tr("当日の受付変更情報は未確認です。現在の受付状況は店頭でご確認ください。","Today's buyback changes are unconfirmed. Please confirm in store."):"";}
-       async function loadData({silent=false}={}) {
-        if(state.isFetching)return;
-        state.isFetching=true;
-        try {
-          const data=await fetchJson(FEED_BASE+"manifest.json?v="+Date.now());
-          if(data.schema!==2||!data.categories)throw Error("公開データ取得失敗");
-          // 変更がなければ画面や持ち込み予定を描き直さず、更新確認だけ行う。
-          if(data.version&&state.manifest?.version===data.version){Object.assign(state.manifest,data);state.store=data.store;state.lastFetchAt=Date.now();renderPriceUpdate();renderPortalNotice();renderStore();return;}
-          const first=CATEGORIES.find(t=>data.categories[t]?.count>0)||"plan";
-          const selected=CATEGORIES.includes(state.tab)&&data.categories[state.tab]?.count>0?state.tab:first;
-          const cats=[...new Set([...state.loaded,...state.plan.map(e=>categoryOfId(e.id)),selected,...(el("keyword").value||state.status!=="all"?CATEGORIES:[])])].filter(t=>CATEGORIES.includes(t));
-          const values=await Promise.all(cats.map(t=>fetchCategory(data,t)));
-          state.manifest=data;state.store=data.store;state.loaded.clear();CATEGORIES.forEach(t=>state.database[t]=[]);cats.forEach((t,i)=>hydrateCategory(t,values[i]));pruneCache();rebuildAll();reconcilePlan(true);renderPriceUpdate();renderPortalNotice();renderStore();
-          if(!state.tab||state.tab!=="plan"&&!data.categories[state.tab]?.count)state.tab=selected;
-          state.lastFetchAt=Date.now();
-          await selectTab(state.tab,false);updatePlan();
-          if(el("planModal").classList.contains("open"))renderPlanItems();
-          if(silent&&state.plan.length===0)showToast(tr("買取価格を更新しました","Buyback prices updated"));
-        } catch(error) {
-          if(!state.database.all.length)renderError(error);
-          else if(silent)showToast(tr("最新価格を取得できませんでした","Could not fetch the latest prices"));
-        } finally { state.isFetching=false }
+      async function loadData({silent=false}={}) {
+        if(state.isFetching)return;state.isFetching=true;
+        try{
+          const data=await fetchJson(SEARCH_API+"/status");if(data.schema!==2||!data.categories)throw Error("Invalid catalog");
+          const changed=data.version!==state.dataVersion;
+          state.manifest=data;state.store=data.store;state.lastFetchAt=Date.now();renderPriceUpdate();renderPortalNotice();renderStore();
+          if(!state.tab||state.tab!=="plan"&&!data.categories[state.tab]?.count)state.tab=CATEGORIES.find(t=>data.categories[t]?.count>0)||"plan";
+          updateActiveTab();
+          if(changed&&!state.searchLoading){await applyFilters(false);try{await refreshSavedPlan(silent);if(state.filtered.length||state.resultTotal===0)state.dataVersion=data.version;}catch(error){if(!silent)showToast(searchFailure(error));}if(state.tab==="plan")await applyFilters(false);updatePlan();if(el("planModal").classList.contains("open"))renderPlanItems();}
+          else if(!changed)updatePlan();
+        }catch(error){if(!state.manifest)renderError(error);else if(silent)showToast(searchFailure(error));}finally{state.isFetching=false;}
       }
       function bind() {
         document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{if(!button.disabled)selectTab(button.dataset.tab)}));
         el("searchForm").addEventListener("submit",event=>{event.preventDefault();saveHistory();applyFilters();el("keyword").blur()});
-        el("keyword").addEventListener("input",()=>{updateClear();clearTimeout(state.debounce);state.debounce=setTimeout(applyFilters,220)});
+        el("keyword").addEventListener("input",()=>{updateClear();clearTimeout(state.debounce);state.debounce=setTimeout(applyFilters,450)});
         el("clearSearch").addEventListener("click",()=>{el("keyword").value="";updateClear();applyFilters();el("keyword").focus()});
         el("filterToggle").addEventListener("click",toggleFilters);
         ["raritySelect","sortSelect"].forEach(id=>el(id).addEventListener("change",applyFilters));
-        ["minPrice","maxPrice"].forEach(id=>el(id).addEventListener("input",()=>{clearTimeout(state.debounce);state.debounce=setTimeout(applyFilters,220)}));
+        ["minPrice","maxPrice"].forEach(id=>el(id).addEventListener("input",()=>{clearTimeout(state.debounce);state.debounce=setTimeout(applyFilters,450)}));
         el("resetFilter").addEventListener("click",()=>{el("raritySelect").value="";el("sortSelect").value="default";el("minPrice").value="";el("maxPrice").value="";applyFilters()});
         el("viewToggle").addEventListener("click",()=>{state.view=state.view==="list"?"block":"list";localStorage.setItem("tck_view_v2",state.view);applyView();renderFresh()});
         el("themeToggle").addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";localStorage.setItem("tck_theme",state.theme);applyTheme()});
-        el("languageToggle").addEventListener("click",()=>{state.lang=state.lang==="en"?"ja":"en";localStorage.setItem("tck_public_lang",state.lang);applyLanguage();applyLanguageDetails();renderPriceUpdate();renderPortalNotice();renderStore();renderHistory();updateRarities();updatePlan();applyFilters();if(el("planModal").classList.contains("open"))renderPlanItems();});
+        el("languageToggle").addEventListener("click",()=>{state.lang=state.lang==="en"?"ja":"en";localStorage.setItem("tck_public_lang",state.lang);applyLanguage();applyLanguageDetails();renderPriceUpdate();renderPortalNotice();renderStore();renderHistory();updateRarities();updatePlan();updatePagination();applyFilters();if(el("planModal").classList.contains("open"))renderPlanItems();});
         el("statusStrip").addEventListener("click",async event=>{const button=event.target.closest("[data-status]");if(!button)return;state.status=button.dataset.status;document.querySelectorAll(".status-chip").forEach(b=>b.classList.toggle("active",b===button));if(state.tab==="plan")state.tab=CATEGORIES.find(t=>state.manifest?.categories[t]?.count)||"psa";await applyFilters();});
         el("openPlan").addEventListener("click",openPlan);
         el("closePlan").addEventListener("click",closePlan);
@@ -624,7 +614,7 @@
         el("lightbox").addEventListener("click",()=>el("lightbox").classList.remove("open"));
         document.addEventListener("keydown",handleGlobalKeydown);
         document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderPriceUpdate();renderStore();if(isAutoUpdateTime())loadData({silent:true});}});
-        new IntersectionObserver(entries=>{if(entries[0].isIntersecting)appendPage()},{rootMargin:"350px"}).observe(el("sentinel"));
+        el("loadMore").addEventListener("click",appendPage);
       }
       function restoreUrl() {
         const p=new URLSearchParams(location.search);
@@ -645,13 +635,7 @@
         if(state.view==="block")p.set("view","block");
         history.replaceState(null,"",`${location.pathname}?${p.toString()}`);
       }
-      async function selectTab(tab,update=true) {
-        if(tab!=="plan"&&!state.manifest?.categories[tab]?.count)return;
-        if(tab==="plan"){state.status="all";document.querySelectorAll(".status-chip").forEach(b=>b.classList.toggle("active",b.dataset.status==="all"));}
-        state.tab=tab;updateActiveTab();
-        const need=tab==="plan"?state.plan.map(e=>categoryOfId(e.id)):[tab];if(need.some(k=>CATEGORIES.includes(k)&&!state.loaded.has(k))){cards.classList.add("loading-filters");cards.setAttribute("aria-busy","true");el("resultCount").textContent=tr("読み込み中…","Loading…");}
-        try{await ensureLoaded(need);updateRarities();await applyFilters(update);}catch(e){cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");showToast(tr("データの取得に失敗しました","Unable to load data"));}
-      }
+      async function selectTab(tab,update=true){if(tab!=="plan"&&!state.manifest?.categories[tab]?.count)return;if(tab!==state.tab){el("raritySelect").value="";delete el("raritySelect").dataset.restore;}if(tab==="plan"){state.status="all";document.querySelectorAll(".status-chip").forEach(b=>b.classList.toggle("active",b.dataset.status==="all"));}state.tab=tab;updateActiveTab();await applyFilters(update);}
       function updateActiveTab() {
         document.querySelectorAll(".tab").forEach(button=>{
           const active=button.dataset.tab===state.tab;
@@ -669,91 +653,22 @@
         return !tokens.length||tokens.every(token=>search.includes(token)||compact.includes(token.replace(/[\s/_-]/g,"")));
       }
       function matchesStatus(item){if(state.tab==="plan"||state.status==="all")return true;if(state.status==="open")return !item.closed;if(state.status==="closed")return item.closed;if(state.status==="ask")return item.ask;if(state.status==="new")return item.portalChange==="新規";return item.portalChange==="価格変更";}
-      function updateCategoryCounts(tokens) {
-        const counts={};
-        ["psa","box","sotai"].forEach(tab=>{
-          const items=state.database[tab],button=document.querySelector(`.tab[data-tab="${tab}"]`);
-          const ready=!!state.manifest?.categories[tab]?.count;
-          counts[tab]=state.loaded.has(tab)?items.filter(item=>matchesKeyword(item,tokens)&&matchesStatus(item)).length:(state.manifest?.categories[tab]?.count||0);
-          button.disabled=!ready;
-          button.setAttribute("aria-disabled",String(!ready));
-          el(`count-${tab}`).textContent=ready?`${counts[tab].toLocaleString()}${tr("件","")}`:tr("対象外","Unavailable");
-        });
-        return counts;
+      function updateCategoryCounts(counts=state.categoryCounts){for(const tab of CATEGORIES){const button=document.querySelector(`.tab[data-tab="${tab}"]`),ready=!!state.manifest?.categories[tab]?.count;button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));const count=counts[tab]??state.manifest?.categories[tab]?.count??0;el(`count-${tab}`).textContent=ready?`${count.toLocaleString()}${tr("件","")}`:tr("対象外","Unavailable");}}
+      function updateRarities(){const select=el("raritySelect"),restore=select.dataset.restore||select.value;select.replaceChildren(new Option(tr("すべて","All"),""));const values=state.tab==="plan"?[...new Set(planData().map(r=>r.item.rarity).filter(Boolean))]:state.rarityValues;values.forEach(value=>select.add(new Option(displayRarity(value),value)));if([...select.options].some(x=>x.value===restore))select.value=restore;delete select.dataset.restore;}
+      async function applyFilters(update=true){
+        if(!state.manifest)return;const revision=++state.filterVersion;const query=el("keyword").value.trim();document.body.classList.toggle("has-search",!!query);
+        state.pageLoading=false;state.searchLoading=true;state.hasMore=false;state.truncated=false;updatePagination();cards.classList.add("loading-filters");cards.setAttribute("aria-busy","true");
+        try{
+          if(state.tab==="plan"){const tokens=normalize(query).split(" ").filter(Boolean).flatMap(codeVariants),rarity=el("raritySelect").value,min=number(el("minPrice").value),max=number(el("maxPrice").value);state.filtered=planData().map(r=>r.item).filter(item=>matchesKeyword(item,tokens)&&(!rarity||item.rarity===rarity)&&(min===null||item.price!==null&&item.price>=min)&&(max===null||item.price!==null&&item.price<=max));const sort=el("sortSelect").value;state.filtered.sort((a,b)=>sort==="desc"?(b.price??-Infinity)-(a.price??-Infinity):sort==="asc"?(a.price??Infinity)-(b.price??Infinity):sort==="name_asc"?displayProductName(a).localeCompare(displayProductName(b),state.lang):sort==="name_desc"?displayProductName(b).localeCompare(displayProductName(a),state.lang):0);state.resultTotal=state.filtered.length;state.resultPage=0;updateRarities();updateCategoryCounts();}
+          else{el("resultCount").textContent=tr("検索中…","Searching…");const result=await fetchJson(searchUrl(0));if(revision!==state.filterVersion)return;if(result.category!==state.tab){state.tab=result.category;updateActiveTab();}state.categoryCounts=result.counts||{};state.rarityValues=result.rarities||[];state.filtered=(result.items||[]).map((r,i)=>formatItem(r,i,categoryType(state.tab)));state.resultTotal=result.total;state.resultPage=0;state.hasMore=!!result.hasMore;state.truncated=!!result.truncated;updateCategoryCounts();updateRarities();}
+          rebuildAll();el("resultCount").textContent=`${state.resultTotal.toLocaleString()}${tr("件"," products")}`;const hasFilter=Boolean(el("raritySelect").value||el("minPrice").value||el("maxPrice").value||el("sortSelect").value!=="default");el("filterToggle").classList.toggle("has-filter",hasFilter);scheduleSearchLog(query,state.resultTotal);
+          renderFresh();if(update)syncUrl();
+        }catch(error){if(revision===state.filterVersion){if(!state.filtered.length)renderError(error);else showToast(searchFailure(error));state.dataVersion=null;el("resultCount").textContent=tr("取得失敗","Load failed");}}
+        finally{if(revision===state.filterVersion){state.searchLoading=false;cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");updatePagination();}}
       }
-      function updateRarities() {
-        const select=el("raritySelect"),restore=select.dataset.restore||select.value;
-        select.replaceChildren(new Option(tr("すべて","All"),""));
-        [...new Set(currentItems().map(item=>item.rarity).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja")).forEach(value=>select.add(new Option(displayRarity(value),value)));
-        if([...select.options].some(option=>option.value===restore))select.value=restore;
-        delete select.dataset.restore;
-      }
-      async function applyFilters(update=true) {
-        if(!state.manifest)return;
-        const revision=++state.filterVersion;
-        const query=el("keyword").value.trim();
-        document.body.classList.toggle('has-search',!!query);
-        const needed=query||state.status!=="all"?CATEGORIES:state.tab==="plan"?state.plan.map(e=>categoryOfId(e.id)):[state.tab];
-        if(needed.some(cat=>CATEGORIES.includes(cat)&&!state.loaded.has(cat))){cards.classList.add("loading-filters");cards.setAttribute("aria-busy","true");el("resultCount").textContent=tr("検索中…","Searching…");}
-        try{await ensureLoaded(needed);}catch(e){if(revision===state.filterVersion){cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");el("resultCount").textContent=tr("取得失敗","Load failed");showToast(tr("データ取得失敗。再度お試しください。","Load failed. Please retry."));}return;}
-        if(revision!==state.filterVersion)return;cards.classList.remove("loading-filters");cards.removeAttribute("aria-busy");
-        const tokens=normalize(el("keyword").value).split(" ").filter(Boolean).flatMap(codeVariants);
-        const categoryCounts=updateCategoryCounts(tokens);
-        if((tokens.length||state.status!=="all")&&state.tab!=="plan"&&categoryCounts[state.tab]===0) {
-          const next=["sotai","box","psa"].sort((a,b)=>categoryCounts[b]-categoryCounts[a]).find(tab=>categoryCounts[tab]>0);
-          if(next) {
-            state.tab=next;
-            updateActiveTab();
-            updateRarities();
-          }
-        }
-        const rarity=el("raritySelect").value,min=number(el("minPrice").value),max=number(el("maxPrice").value);
-        state.filtered=currentItems().filter(item=>{
-          const keywordMatch=matchesKeyword(item,tokens);
-          const priceMatch=(min===null||item.price!==null&&item.price>=min)&&(max===null||item.price!==null&&item.price<=max);
-          return keywordMatch&&matchesStatus(item)&&(!rarity||item.rarity===rarity)&&priceMatch;
-        });
-        const sort=el("sortSelect").value;
-        state.filtered.sort((a,b)=>{
-          if(sort==="default"&&!tokens.length&&state.status==="all"&&state.tab!=="plan"){const rank=x=>x.closed?4:x.portalChange==="新規"?0:x.portalChange==="価格変更"&&x.price>x.oldPrice?1:x.portalChange==="価格変更"?2:3;const d=rank(a)-rank(b);if(d)return d;}
-          if(sort==="desc")return (b.price??-Infinity)-(a.price??-Infinity);
-          if(sort==="asc")return (a.price??Infinity)-(b.price??Infinity);
-          if(sort==="name_asc")return displayProductName(a).localeCompare(displayProductName(b),state.lang);
-          if(sort==="name_desc")return displayProductName(b).localeCompare(displayProductName(a),state.lang);
-          return a.index-b.index;
-        });
-        el("resultCount").textContent=`${state.filtered.length.toLocaleString()}${tr("件"," products")}`;
-        const hasFilter=Boolean(el("raritySelect").value||el("minPrice").value||el("maxPrice").value||el("sortSelect").value!=="default");
-        el("filterToggle").classList.toggle("has-filter",hasFilter);
-        scheduleSearchLog(el("keyword").value.trim(),state.filtered.length);
-        renderFresh(); if(update)syncUrl();
-      }
-      function renderFresh() { cards.replaceChildren(); state.rendered=0; if(!state.filtered.length){renderEmpty();return} appendPage() }
-      function appendPage() {
-        if(state.rendered>=state.filtered.length)return;
-        const fragment=document.createDocumentFragment();
-        state.filtered.slice(state.rendered,state.rendered+PAGE_SIZE).forEach(item=>fragment.appendChild(createCard(item)));
-        cards.appendChild(fragment); state.rendered+=PAGE_SIZE;
-      }
-      async function copyOriginalName(value) {
-        try {
-          if(navigator.clipboard?.writeText) {
-            try { await navigator.clipboard.writeText(value); }
-            catch { copyNameFallback(value); }
-          } else { copyNameFallback(value); }
-          showToast(tr("カード情報をコピーしました","Card information copied"));
-        } catch { showToast(tr("コピーできませんでした","Could not copy")); }
-      }
-      function copyNameFallback(value) {
-        const field=document.createElement("textarea");
-        field.value=value;
-        field.setAttribute("readonly","");
-        field.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";
-        const previous=document.activeElement;
-        document.body.append(field);
-        try { field.select();field.setSelectionRange(0,field.value.length);if(!document.execCommand("copy"))throw Error("Copy failed"); }
-        finally { field.remove();previous?.focus?.({preventScroll:true}); }
-      }
+      function renderFresh(){cards.replaceChildren();if(!state.filtered.length){renderEmpty();return;}const fragment=document.createDocumentFragment();state.filtered.forEach(item=>fragment.append(createCard(item)));cards.append(fragment);updatePagination();}
+      function updatePagination(){const button=el("loadMore"),note=el("searchLimitNotice");button.hidden=!state.hasMore||state.tab==="plan";button.disabled=state.pageLoading||state.searchLoading;button.textContent=state.pageLoading?tr("読み込み中…","Loading…"):tr("さらに表示","Show more");note.hidden=!state.truncated||state.hasMore||state.tab==="plan";note.textContent=tr("表示上限に達しました。カード名・型番・価格などで絞り込んで検索できます。","Result limit reached. Narrow your search by name, number or price.");}
+      async function appendPage(){if(!state.hasMore||state.searchLoading||state.pageLoading||state.tab==="plan")return;const revision=state.filterVersion;state.pageLoading=true;updatePagination();try{const result=await fetchJson(searchUrl(state.resultPage+1));if(revision!==state.filterVersion)return;const existing=new Set(state.filtered.map(x=>x.id));const added=(result.items||[]).map((r,i)=>formatItem(r,state.filtered.length+i,categoryType(state.tab))).filter(x=>!existing.has(x.id));state.filtered.push(...added);rebuildAll();const f=document.createDocumentFragment();added.forEach(x=>f.append(createCard(x)));cards.append(f);state.resultPage=result.page;state.hasMore=!!result.hasMore;state.truncated=!!result.truncated;}catch(error){if(revision===state.filterVersion)showToast(searchFailure(error));}finally{if(revision===state.filterVersion){state.pageLoading=false;updatePagination();}}}
       function planActionText(planned,closed){return planned?tr("✓ 追加済","✓ Added"):closed?tr("対象外","Unavailable"):tr("＋ 追加","＋ Add");}
       function createCard(item) {
   const article=document.createElement("article");
@@ -953,8 +868,8 @@ function createQtyStepper(id,qty) {
             suggestions.append(button);
           });
           const tokens=normalize(el("keyword").value).split(" ").filter(Boolean).flatMap(codeVariants);
-          ["psa","box","sotai"].filter(tab=>tab!==state.tab&&state.database[tab].some(item=>matchesKeyword(item,tokens))).forEach(tab=>{
-            const count=state.database[tab].filter(item=>matchesKeyword(item,tokens)).length;
+          ["psa","box","sotai"].filter(tab=>tab!==state.tab&&(state.categoryCounts[tab]||0)>0).forEach(tab=>{
+            const count=state.categoryCounts[tab]||0;
             const button=document.createElement("button");button.type="button";button.className="suggestion";button.textContent=`${{psa:tr("PSA・鑑定品","PSA / Graded"),box:"BOX",sotai:tr("未鑑定カード","Raw cards")}[tab]} ${count.toLocaleString()}${tr("件"," items")}`;button.addEventListener("click",()=>selectTab(tab));suggestions.append(button);
           });
           const clear=document.createElement("button");clear.type="button";clear.className="suggestion";clear.textContent=tr("検索条件をクリア","Clear search filters");clear.addEventListener("click",()=>{el("keyword").value="";el("raritySelect").value="";el("minPrice").value="";el("maxPrice").value="";applyFilters()});suggestions.append(clear);
@@ -999,7 +914,7 @@ function createQtyStepper(id,qty) {
         const planned=getPlanQty(id)>0;
         const item=state.database.all.find(item=>item.id===id);if(!planned&&(!item||item.closed))return;
         state.plan=planned?state.plan.filter(entry=>entry.id!==id):[...state.plan,{id,qty:1,baselinePrice:item.price,lastPrice:item.price,lastStatus:item.ask?"ask":"open",snapshot:snapshot(item)}];
-        savePlan();updatePlan();
+        if(planned)state.planRows.delete(id);else state.planRows.set(id,item);rebuildAll();savePlan();updatePlan();
         if(state.tab==="plan"){updateRarities();applyFilters()}else refreshPlanCard(id);
         showToast(planned?tr("持ち込み予定から削除しました","Removed from your list"):tr("1枚で持ち込み予定に追加しました","Added one item to your list"));
       }
@@ -1022,7 +937,7 @@ function createQtyStepper(id,qty) {
       }
       function planData() {
         return state.plan.map(entry=>{
-          const item=state.database.all.find(value=>value.id===entry.id);
+          const item=state.planRows.get(entry.id)||state.database.all.find(value=>value.id===entry.id);
           const fallback=entry.snapshot||{id:entry.id,name:tr("以前登録した商品","Previously saved item"),type:"",code:"",rarity:"",image:""};
           return {item:item||{...fallback,id:entry.id,price:null,closed:true,ask:false,priceDisplay:tr("掲載対象外・要確認","Unavailable"),portalChange:""},qty:entry.qty,baselinePrice:entry.baselinePrice};
         });
@@ -1066,7 +981,7 @@ function createQtyStepper(id,qty) {
       }
       function clearPlan() {
         if(!state.plan.length||!window.confirm(tr("持ち込み予定をすべて削除しますか？","Clear your entire buyback list?")))return;
-        const ids=state.plan.map(entry=>entry.id);state.plan=[];savePlan();updatePlan();
+        const ids=state.plan.map(entry=>entry.id);state.plan=[];state.planRows.clear();rebuildAll();savePlan();updatePlan();
         if(state.tab==="plan"){updateRarities();applyFilters()}else ids.forEach(refreshPlanCard);
         renderPlanItems();showToast(tr("持ち込み予定をすべて削除しました","Your buyback list was cleared"));
       }
@@ -1080,7 +995,7 @@ function createQtyStepper(id,qty) {
         return lines.join("\n");
       }
       function applyLanguageDetails(){const attrs=[[".tck-logo","alt","トレカキングダム","Toreca Kingdom"],["#themeToggle","aria-label","表示テーマを切り替える","Toggle color theme"],["#clearSearch","aria-label","検索をクリア","Clear search"],[".tabs","aria-label","商品カテゴリ","Product categories"],["#statusStrip","aria-label","買取受付状況","Buyback status"],[".price-update-banner","aria-label","価格の更新情報","Price update information"],[".store-guide","aria-label","店舗営業時間とアクセス","Store hours and directions"],["#closePlan","aria-label","閉じる","Close"],["#lightboxImage","alt","カード画像の拡大表示","Enlarged card image"]];for(const [q,a,ja,en] of attrs)document.querySelector(q)?.setAttribute(a,tr(ja,en));const labels={"label[for=raritySelect]":["種別・レアリティ","Type / rarity"],"label[for=sortSelect]":["並び順","Sort"],"label[for=minPrice]":["最低価格","Min price"],"label[for=maxPrice]":["最高価格","Max price"],"main .notice:not(#portalNotice) span:last-child":["表示価格は更新時点の価格です。相場・在庫状況や買取上限到達により、減額または返却となる場合があります。","Prices are estimates at the last update. Condition, stock and limits may affect the final offer."],".sheet-note":["実際の買取金額を保証するものではありません。カードの状態、相場、在庫状況、買取上限などにより査定額は変動します。","Estimated only; final offers depend on condition, market prices, stock and buyback limits."],".plan-map-button":["Googleマップで店舗へ ↗","Directions on Google Maps ↗"]};for(const [q,v] of Object.entries(labels)){const e=document.querySelector(q);if(e)e.textContent=tr(...v);}const totals=document.querySelectorAll(".sheet-total-label");if(totals[0])totals[0].textContent=tr("持ち込み予定","Your list");if(totals[1])totals[1].textContent=tr("概算合計","Estimated total");const sorts={default:["おすすめ順","Recommended"],desc:["価格が高い順","Price high to low"],asc:["価格が低い順","Price low to high"],name_asc:["名前 あ→ん","Name A–Z"],name_desc:["名前 ん→あ","Name Z–A"]};for(const op of el("sortSelect").options)op.textContent=tr(...sorts[op.value]);el("minPrice").placeholder=el("maxPrice").placeholder=tr("指定なし","Any");}
-      function applyLanguage(){document.documentElement.lang=state.lang;el("languageToggle").textContent=state.lang==="en"?"JP":"EN";document.title=tr("トレカキングダム 買取額検索","Toreca Kingdom | Buyback Prices");el("keyword").placeholder=tr("カード名・型番を入力","Search card name or number");const labels={".brand-title":["買取額検索","Buyback Prices"],".brand-sub":["トレカキングダム","Toreca Kingdom"],"#planSummaryTotal small":["概算","Estimate"],"#planDisclaimer":["実際の金額は店頭査定で決まります。","Final offer determined in store."],".search-submit":["検索","Search"],".search-help":["例：リザードンex ／ 201/165 ／ リザードン SAR","Example: Charizard ex / 201/165 / Pikachu"],".store-guide-title":["トレカキングダム秋葉原店","Toreca Kingdom Akihabara"],".access-button":["アクセス ↗","Directions ↗"],"#filterToggle":["絞り込み ＋","Filters ＋"],"#openPlan":["予定を見る","View list"],"#planTitle":["持ち込み予定リスト","Your buyback list"],"#clearPlan":["すべて削除","Clear all"],"#shareLine":["LINEで共有","Share LINE"],"#sharePlan":["その他で共有","Share / Copy"],"#resetFilter":["絞り込みをリセット","Reset filters"]};Object.entries(labels).forEach(([q,v])=>{const e=document.querySelector(q);if(e)e.textContent=tr(...v);});const tabs={psa:["PSA・鑑定品","PSA"],box:["BOX","BOX"],sotai:["未鑑定カード","Raw cards"],plan:["持込予定","My list"]};Object.entries(tabs).forEach(([k,v])=>{const b=document.querySelector(`[data-tab=${k}]`);if(b?.firstChild)b.firstChild.textContent=tr(...v);});const statuses={all:["すべて","All"],open:["受付中","Open"],new:["新規買取","New"],change:["価格変更","Changed"],closed:["受付終了","Closed"],ask:["ASK","ASK"]};document.querySelectorAll(".status-chip").forEach(b=>b.textContent=tr(...statuses[b.dataset.status]));el("filterToggle").textContent=el("filters").classList.contains("open")?tr("絞り込み −","Filters −"):tr("絞り込み ＋","Filters ＋");if(!state.manifest){el("resultCount").textContent=tr("読み込み中","Loading…");el("storeSummaryLabel").textContent=tr("受付状況を確認中","Checking buyback status");el("storeSummaryStamp").textContent=tr("詳細 ▾","Details ▾");document.querySelector(".store-guide-deadlines").textContent=tr("未鑑定カード 17:00受付終了 ／ BOX 18:00受付終了","Raw cards close 17:00 / BOX closes 18:00");document.querySelector(".plan-visit-guide strong").textContent=tr("本日の素体受付は17:00まで","Raw card buyback closes at 17:00");document.querySelector(".plan-visit-guide span").textContent=tr("BOXの買取受付は18:00までです。受付時間に余裕をもってご来店ください。","BOX buyback closes at 18:00. Please arrive in good time.");}applyView();}
+      function applyLanguage(){document.documentElement.lang=state.lang;el("languageToggle").textContent=state.lang==="en"?"JP":"EN";document.title=tr("トレカキングダム 買取額検索","Toreca Kingdom | Buyback Prices");el("keyword").placeholder=tr("カード名・型番を入力","Search card name or number");const labels={".brand-title":["買取額検索","Buyback Prices"],".brand-sub":["トレカキングダム","Toreca Kingdom"],"#planSummaryTotal small":["概算","Estimate"],"#planDisclaimer":["実際の金額は店頭査定で決まります。","Final offer determined in store."],".search-submit":["検索","Search"],".search-help":["例：リザードンex ／ 201/165 ／ リザードン SAR","Example: Charizard ex / 201/165 / Pikachu"],".store-guide-title":["トレカキングダム秋葉原店","Toreca Kingdom Akihabara"],".access-button":["アクセス ↗","Directions ↗"],"#filterToggle":["絞り込み ＋","Filters ＋"],"#openPlan":["予定を見る","View list"],"#planTitle":["持ち込み予定リスト","Your buyback list"],"#clearPlan":["すべて削除","Clear all"],"#shareLine":["LINEで共有","Share LINE"],"#sharePlan":["その他で共有","Share / Copy"],"#resetFilter":["絞り込みをリセット","Reset filters"]};Object.entries(labels).forEach(([q,v])=>{const e=document.querySelector(q);if(e)e.textContent=tr(...v);});const tabs={psa:["PSA・鑑定品","PSA"],box:["BOX","BOX"],sotai:["未鑑定カード","Raw cards"],plan:["持込予定","My list"]};Object.entries(tabs).forEach(([k,v])=>{const b=document.querySelector(`[data-tab=${k}]`);if(b?.firstChild)b.firstChild.textContent=tr(...v);});const statuses={all:["すべて","All"],open:["受付中","Open"],new:["新規買取","New"],change:["価格変更","Changed"],closed:["受付終了","Closed"],ask:["ASK","ASK"]};document.querySelectorAll(".status-chip").forEach(b=>b.textContent=tr(...statuses[b.dataset.status]));el("filterToggle").textContent=el("filters").classList.contains("open")?tr("絞り込み −","Filters −"):tr("絞り込み ＋","Filters ＋");if(!state.manifest){for(const tab of CATEGORIES)el("count-"+tab).textContent=tr("準備中","Loading");el("resultCount").textContent=tr("読み込み中","Loading…");el("storeSummaryLabel").textContent=tr("受付状況を確認中","Checking buyback status");el("storeSummaryStamp").textContent=tr("詳細 ▾","Details ▾");document.querySelector(".store-guide-deadlines").textContent=tr("未鑑定カード 17:00受付終了 ／ BOX 18:00受付終了","Raw cards close 17:00 / BOX closes 18:00");document.querySelector(".plan-visit-guide strong").textContent=tr("本日の素体受付は17:00まで","Raw card buyback closes at 17:00");document.querySelector(".plan-visit-guide span").textContent=tr("BOXの買取受付は18:00までです。受付時間に余裕をもってご来店ください。","BOX buyback closes at 18:00. Please arrive in good time.");}applyView();}
       function sharePlanToLine() {
         const shareText=buildPlanShareText();if(!shareText){showToast(tr("持ち込み予定がありません","Your buyback list is empty"));return}
         window.open(`https://line.me/R/msg/text/?${encodeURIComponent(shareText)}`,"_blank","noopener");
