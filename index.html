@@ -334,6 +334,9 @@
     }
     @media(max-width:360px){.brand .tck-logo{width:96px}.brand-title{font-size:14px}.header-inner,.main,.sticky-inner{padding-left:9px;padding-right:9px}.card{grid-template-columns:70px minmax(0,1fr);gap:8px}.card-image-wrap{width:70px;height:95px}.price{font-size:21px}.copy-name-button::before{display:none}.status-chip{padding-left:7px;padding-right:7px}}
     @media(hover:hover){.card:hover{border-color:color-mix(in srgb,var(--tck-gold) 57%,var(--tck-line))}.plan-primary:hover:not(:disabled),.search-submit:hover{filter:brightness(1.1)}.tab:hover:not(.active):not(:disabled),.filter-toggle:hover,.view-toggle:hover{border-color:var(--tck-gold)}}
+    .brand .tck-logo{background:transparent!important;border-radius:0;padding:0;width:152px;filter:none;object-fit:contain}
+    @media(max-width:640px){.brand .tck-logo{width:112px}}
+    @media(max-width:360px){.brand .tck-logo{width:96px}}
   </style>
 </head>
 <body>
@@ -341,7 +344,7 @@
     <div class="header-inner">
       <div class="brand-row">
         <div class="brand">
-          <img class="tck-logo" src="https://mocha0908.github.io/TCK-kaitori/assets/tck-logo.svg" alt="トレカキングダム">
+          <img class="tck-logo" src="./tck-logo-dark.svg" alt="トレカキングダム">
           <div><h1 class="brand-title">買取額検索</h1><div class="brand-sub">トレカキングダム</div></div>
         </div>
         <div class="brand-actions"><button class="lang-btn" id="languageToggle" type="button">EN</button><button class="icon-btn" id="themeToggle" type="button" aria-label="表示テーマを切り替える">☾</button></div>
