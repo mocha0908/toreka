@@ -232,6 +232,108 @@
     .store-summary[data-portal-stale="true"]>summary{background:var(--tck-warn-bg);color:var(--tck-warn)}
     .price-update-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;padding:10px 12px;border:1px solid var(--tck-gold);border-radius:10px;background:var(--tck-surface);color:var(--tck-text)}.price-update-label{font-size:11px;font-weight:700;color:var(--tck-muted)}#priceUpdatedAt{font-size:18px;line-height:1.5;font-variant-numeric:tabular-nums}.price-update-status{font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;background:var(--tck-open-bg);color:var(--tck-open)}.price-update-status[data-state="paused"]{background:var(--tck-warn-bg);color:var(--tck-warn)}
     .copy-name-button{flex:none;min-height:30px;padding:3px 8px;border:1px solid var(--tck-line);border-radius:7px;background:var(--tck-surface);color:var(--tck-text);font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}.copy-name-button:hover,.copy-name-button:focus-visible{border-color:var(--tck-gold);background:var(--tck-warn-bg)}.copy-name-button:disabled{opacity:.45;cursor:default}
+    /* TCK customer design: spacious desktop, compact mobile, unified components */
+    :root{--surface-2:#f4f5f7;--premium-border:var(--tck-line);--premium-shadow:0 3px 12px rgba(21,23,28,.035)}
+    html[data-theme="dark"]{--surface-2:#292d35;--premium-shadow:0 3px 12px rgba(0,0,0,.12)}
+    body{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;background:var(--tck-bg);padding-bottom:120px}
+    .header-inner,.sticky-inner,.main{width:min(1160px,100%);padding-left:24px;padding-right:24px}
+    .app-header{background:var(--tck-black);border-bottom:2px solid var(--tck-gold);padding:20px 0 16px}
+    .brand-row{gap:14px;margin-bottom:16px}
+    .brand{gap:14px;align-items:center}.brand .tck-logo{width:152px;padding:5px 8px;border-radius:7px}
+    .brand-title{font-size:22px;letter-spacing:-.025em;font-weight:800}.brand-sub{font-size:11px;letter-spacing:.04em;color:#c6c9d1;margin-top:4px}
+    .brand-actions{gap:8px}.brand-actions button{height:42px;min-width:46px;border:1px solid #555860;background:#25282e;color:#fff;border-radius:9px;padding:0 12px;font-size:13px;font-weight:700}
+    .search-shell{border:1px solid var(--tck-gold);border-radius:11px;padding:5px;background:var(--tck-surface);box-shadow:0 3px 12px #0002}
+    .search-shell:focus-within{outline:2px solid var(--tck-gold);outline-offset:2px}.search-icon{font-size:19px;padding-left:12px;color:var(--tck-muted)}
+    #keyword{padding:12px 10px;font-weight:550;font-size:16px}.search-submit{background:var(--tck-gold);color:var(--tck-black);height:46px;border-radius:7px;padding:0 22px}
+    .clear-search{width:40px;height:40px;margin-right:4px}.search-help{color:#c4c7ce;font-size:11px;margin:8px 2px 0}
+    .sticky-tools{background:var(--tck-surface);border-bottom:1px solid var(--tck-line);backdrop-filter:none}
+    .sticky-inner{padding-top:12px;padding-bottom:8px}
+    .tabs{gap:8px}.tab{min-height:52px;border-radius:9px;padding:8px 4px;font-size:13px;color:var(--tck-muted);background:var(--tck-surface);border:1px solid var(--tck-line);font-weight:700}
+    .tab span{font-family:Inter,"Noto Sans JP",sans-serif;font-size:11px;margin-top:3px;opacity:.86;font-variant-numeric:tabular-nums}
+    .tab.active,.tab[data-tab="plan"].active{border-color:var(--tck-gold);background:var(--tck-black);color:#fff;box-shadow:inset 0 -3px var(--tck-gold)}
+    html[data-theme="dark"] .tab.active{background:var(--tck-gold);color:var(--tck-black);box-shadow:none}
+    .toolbar{margin-top:10px;gap:10px}.filter-toggle,.view-toggle{font-size:12px;font-weight:700;min-height:38px;border-radius:8px;padding:0 13px}
+    .result-count{font-size:13px;color:var(--tck-muted);font-variant-numeric:tabular-nums}
+    .status-strip{gap:5px;padding:9px 0 2px;scrollbar-width:none}.status-strip::-webkit-scrollbar{display:none}
+    .status-chip{font-size:12px;min-height:34px;border:1px solid transparent;background:var(--surface-2);padding:6px 13px;border-radius:7px;color:var(--tck-muted);font-weight:700}
+    .status-chip.active{background:var(--tck-warn-bg);border-color:var(--tck-gold);color:var(--tck-warn)}
+    .filters{border-top:1px solid var(--tck-line);margin-top:8px;padding-top:12px;gap:12px}.field select,.field input{min-height:44px;border-radius:8px}
+    .main{padding-top:16px;padding-bottom:28px}.market-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 16px;align-items:start}
+    .price-update-banner{min-height:66px;gap:6px;padding:10px 13px;margin:0;border:1px solid var(--tck-line);border-left:3px solid var(--tck-gold);border-radius:9px;background:var(--tck-surface)}
+    .price-update-label{font-size:11px;font-weight:650;line-height:1.3}#priceUpdatedAt{display:block;font-family:Inter,"Noto Sans JP",sans-serif;line-height:1.5;font-size:19px;font-weight:750;letter-spacing:-.025em}
+    .price-update-status{background:transparent;color:var(--tck-open);border-radius:6px;font-size:10px;font-weight:700;padding:5px 7px;white-space:normal}
+    .price-update-status::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:5px;vertical-align:1px}
+    .price-update-status[data-state="paused"]{background:var(--tck-warn-bg);color:var(--tck-warn)}
+    .store-summary{margin:0;border-radius:9px;box-shadow:none}.store-summary>summary{min-height:64px;gap:8px;padding:12px 14px;font-size:13px;font-weight:750;line-height:1.5}
+    .store-summary>summary::-webkit-details-marker{display:none}#storeSummaryStamp{flex:none;font-size:11px;opacity:.85;font-weight:650}
+    .store-summary .notice{margin:8px 10px;border:0;border-radius:7px;background:var(--surface-2);font-size:11px;padding:8px 10px}
+    .store-summary .store-guide{padding:10px 12px;border-radius:0;border-top:1px solid var(--tck-line);margin:0}
+    .store-guide-deadlines{line-height:1.65}.access-button{color:var(--tck-warn);background:var(--tck-warn-bg);border-color:var(--tck-line)}
+    .cards:not(.block-view){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card,.cards.block-view .card{border:1px solid var(--tck-line);border-radius:12px;background:var(--tck-surface);box-shadow:var(--premium-shadow);padding:14px;gap:14px;min-height:164px;overflow:hidden;align-items:start;contain-intrinsic-size:164px}
+    .card{grid-template-columns:104px minmax(0,1fr)}.card-image-wrap{width:104px;height:138px;border-radius:8px;background:var(--surface-2);border:1px solid var(--tck-line)}
+    .card-image{padding:4px;transition:transform .18s ease}.card-image:hover{transform:scale(1.035)}
+    .card-content,.cards.block-view .card-content{padding:0;min-width:0;width:100%;gap:0}
+    .meta-row{gap:8px;min-height:28px}.badges{gap:4px}
+    .category-badge{background:var(--tck-warn-bg)!important;color:var(--tck-warn)!important;font-size:10px;border-radius:5px;padding:4px 7px;font-weight:800}
+    .rarity{font-size:10px;border-radius:5px;font-weight:650;padding:4px 6px;color:var(--tck-muted);background:var(--surface-2)}
+    .copy-name-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;font-size:11px;font-weight:700;border-radius:7px;padding:4px 9px;color:var(--tck-muted);background:var(--tck-surface)}
+    .copy-name-button::before{content:"";display:inline-block;width:12px;height:12px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3'/%3E%3C/svg%3E") center/contain no-repeat}
+    .card-name{font-size:16px;font-weight:750;line-height:1.4;margin:6px 0 3px;letter-spacing:-.025em}.card-code{font-size:11px;line-height:1.4;color:var(--tck-muted);font-weight:550;min-height:0;overflow-wrap:anywhere}
+    .card-code:empty{display:none}.card-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}.card-price-info{min-width:0}
+    .price-label{margin:0 0 2px;color:var(--tck-muted);font-size:10px;font-weight:650}.price{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.045em;color:var(--tck-text);white-space:normal;overflow-wrap:anywhere}
+    .price.missing,.state-closed .price{font-size:17px;letter-spacing:0;color:var(--tck-closed);font-weight:750}
+    .state-closed .capped-badge{color:var(--tck-closed);background:var(--tck-closed-bg)}
+    .card.state-closed{background:var(--surface-2);border-color:var(--tck-line)}.state-closed .card-image{filter:saturate(.65);opacity:.78}
+    .card.state-new,.card.state-change,.card.state-ask{background:var(--tck-surface);border-color:var(--tck-line)}
+    .card.state-new{border-top:2px solid var(--tck-open)}.state-new .capped-badge{background:var(--tck-open-bg);color:var(--tck-open)}
+    .card.state-change{border-top:2px solid var(--tck-gold)}.state-change .capped-badge{background:var(--tck-warn-bg);color:var(--tck-warn)}
+    .state-ask .capped-badge,.card:not(.state-new):not(.state-change):not(.state-closed) .capped-badge{background:var(--tck-warn-bg);color:var(--tck-warn)}
+    .capped-badge{font-size:10px;font-weight:750;margin-top:7px;border-radius:5px;line-height:1.5;padding:3px 7px;max-width:100%}
+    .price-delta{line-height:1.6;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+    .plan-primary,.cards.block-view .plan-primary{position:static;width:auto;min-width:62px;max-width:48%;align-self:flex-end;flex:none;margin:0;padding:0 10px;min-height:37px;font-size:11px;font-weight:750;border-radius:8px;border:1px solid var(--tck-gold);background:var(--tck-black);color:#fff;box-shadow:none;line-height:1.3}
+    html[data-theme="dark"] .plan-primary{background:var(--tck-gold);color:var(--tck-black)}
+    .plan-primary.active,.cards.block-view .plan-primary.active{background:var(--tck-warn-bg);color:var(--tck-warn);border-color:var(--tck-gold)}
+    .plan-primary:disabled,.cards.block-view .plan-primary:disabled{background:var(--surface-2);color:var(--tck-muted);border-color:var(--tck-line);cursor:not-allowed}
+    .plan-widget,.cards.block-view .plan-widget{margin:7px 0 0}.plan-widget:empty{display:none}
+    .market-details{margin-top:8px;padding-top:5px;border-top:1px solid var(--tck-line);font-size:11px;color:var(--tck-muted)}
+    .market-details summary{padding:4px 0;line-height:1.5;font-weight:650}.market-details .market-actions{margin-top:6px;gap:5px}
+    .market-button{min-height:36px;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.4;padding:4px;background:var(--surface-2);border-radius:7px}
+    .cards.block-view{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cards.block-view .card{gap:8px}
+    .cards.block-view .card-image-wrap{width:100%;height:175px}.cards.block-view .card-name{display:block;min-height:0;font-size:14px;line-height:1.4;margin-top:7px}
+    .cards.block-view .card-code{white-space:normal;overflow-wrap:anywhere}.cards.block-view .price{font-size:22px}.cards.block-view .price.missing,.cards.block-view .state-closed .price{font-size:16px}
+    .cards.block-view .card-price-row{flex-wrap:wrap;gap:5px}.cards.block-view .plan-primary{max-width:100%;min-width:55px;padding:0 7px}.cards.block-view .market-button{min-height:36px}
+    .plan-bar{max-width:760px;width:calc(100% - 28px);border:1px solid var(--tck-gold);border-radius:12px;padding:12px 15px;box-shadow:0 12px 28px #0003}
+    .plan-count{font-size:11px}.plan-total{font-weight:800;font-size:25px;letter-spacing:-.045em}.open-plan{min-height:44px;border-radius:8px;padding:0 17px}
+    .sheet{border-top:3px solid var(--tck-gold);border-radius:16px 16px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
+    .sheet-head{top:-18px;padding:10px 0 12px}.sheet-head h2{font-size:19px;letter-spacing:-.02em}.plan-item{gap:12px;padding:12px 4px}.plan-item-name{font-size:13px;overflow-wrap:anywhere}.plan-item-price{font-size:11px}.plan-item-subtotal,.sheet-total strong{color:var(--tck-text);font-weight:800}
+    .remove-plan{font-size:12px;font-weight:700;min-height:32px;padding:5px 8px;border:1px solid var(--tck-line);border-radius:6px}
+    .sheet-total{padding:14px 0;border-top:1px solid var(--tck-line);margin-top:12px}.share-button.other{background:var(--tck-button);color:var(--tck-on-button)}
+    .plan-visit-guide{background:var(--tck-warn-bg);border-color:var(--tck-line)}.toast{max-width:calc(100% - 30px);text-align:center;background:var(--tck-black);border:1px solid var(--tck-gold)}
+    @media(min-width:760px){.modal{align-items:center;padding:24px}.sheet{max-height:88vh;border-radius:16px}}
+    @media(max-width:900px){.header-inner,.main,.sticky-inner{padding-left:18px;padding-right:18px}.cards:not(.block-view){grid-template-columns:minmax(0,1fr)}.cards.block-view{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:640px){
+      .header-inner,.main,.sticky-inner{padding-left:12px;padding-right:12px}.app-header{padding:10px 0 8px}.brand-row{margin-bottom:9px;gap:7px}
+      .brand{gap:8px}.brand .tck-logo{width:112px;padding:4px 6px}.brand-title{font-size:16px}.brand-sub{display:none}
+      .brand-actions{gap:5px}.brand-actions button{min-width:40px;height:36px;padding:0 8px;font-size:12px}
+      .search-shell{padding:3px;border-radius:9px}#keyword{padding:10px 6px;font-size:16px}.search-submit{height:41px;padding:0 13px;font-size:13px}.search-icon{padding-left:7px}
+      .search-help{display:none}.sticky-inner{padding-top:7px;padding-bottom:4px}.tabs{gap:5px}.tab{min-height:43px;padding:5px 2px;font-size:11px}.tab span{font-size:10px;margin-top:3px}.toolbar{margin-top:6px;gap:6px}
+      .filter-toggle,.view-toggle{min-height:35px;font-size:11px;padding:0 9px}.result-count{font-size:11px}.status-strip{padding:5px 0 2px;gap:4px}.status-chip{min-height:31px;padding:4px 9px;font-size:11px}
+      .main{padding-top:9px;padding-bottom:18px}.market-overview{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}.price-update-banner{min-height:50px;gap:4px;padding:7px 9px;border-radius:8px}.price-update-status{font-size:9.5px;white-space:normal;max-width:48%;text-align:right;padding:4px}#priceUpdatedAt{font-size:16px}.price-update-label{font-size:9.5px}
+      .store-summary>summary{min-height:42px;padding:8px 10px;font-size:11px}.store-summary #storeSummaryStamp{font-size:10px}
+      .card,.cards.block-view .card{padding:10px;gap:10px;border-radius:10px;min-height:0;contain-intrinsic-size:142px}.card{grid-template-columns:82px minmax(0,1fr)}.card-image-wrap{width:82px;height:110px}.card-name{font-size:14px;line-height:1.4;margin:3px 0 2px}.card-code{font-size:10px}
+      .meta-row{min-height:26px;gap:4px}.category-badge,.rarity{font-size:9px;padding:3px 5px}.copy-name-button{min-height:32px;font-size:10px;padding:3px 7px;gap:4px}
+      .price{font-size:23px}.price-label{font-size:10px}.card-price-row{margin-top:7px;gap:5px}.plan-primary,.cards.block-view .plan-primary{min-height:35px;font-size:10px;padding:0 8px;min-width:55px}
+      .capped-badge{margin-top:5px;font-size:10px}.market-details{margin-top:5px;font-size:10px;padding-top:3px}.cards:not(.block-view){gap:8px}
+      .cards.block-view{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cards.block-view .card{padding:8px;gap:5px}.cards.block-view .card-image-wrap{height:clamp(115px,37vw,175px)}.cards.block-view .card-name{font-size:12px}
+      .cards.block-view .price{font-size:20px}.cards.block-view .card-price-row{align-items:flex-start;display:grid;grid-template-columns:1fr;gap:6px}.cards.block-view .plan-primary{width:100%;max-width:none;min-height:34px}.cards.block-view .copy-name-button{padding:3px 5px;font-size:10px}
+      .cards.block-view .market-actions{grid-template-columns:1fr}.cards.block-view .market-button{min-height:30px}
+      .plan-bar{padding:10px 12px;gap:8px}.plan-total{font-size:21px}.plan-disclaimer{font-size:10px;line-height:1.3}.open-plan{padding:0 13px}
+      .sheet{padding:13px 12px calc(18px + env(safe-area-inset-bottom));max-height:92vh}.sheet-head{top:-13px}.sheet-head h2{font-size:16px}.plan-item{grid-template-columns:48px minmax(0,1fr) auto;gap:8px}
+      .plan-item img{width:48px;height:58px}.plan-item-name{font-size:12px}.plan-item .qty-stepper{grid-template-columns:28px 34px 28px}.plan-item .qty-input{width:34px}.plan-item .qty-button{height:36px}
+    }
+    @media(max-width:360px){.brand .tck-logo{width:96px}.brand-title{font-size:14px}.header-inner,.main,.sticky-inner{padding-left:9px;padding-right:9px}.card{grid-template-columns:70px minmax(0,1fr);gap:8px}.card-image-wrap{width:70px;height:95px}.price{font-size:21px}.copy-name-button::before{display:none}.status-chip{padding-left:7px;padding-right:7px}}
+    @media(hover:hover){.card:hover{border-color:color-mix(in srgb,var(--tck-gold) 57%,var(--tck-line))}.plan-primary:hover:not(:disabled),.search-submit:hover{filter:brightness(1.1)}.tab:hover:not(.active):not(:disabled),.filter-toggle:hover,.view-toggle:hover{border-color:var(--tck-gold)}}
   </style>
 </head>
 <body>
@@ -287,6 +389,7 @@
 
   <main class="main">
     <div class="history" id="history"></div>
+    <div class="market-overview">
     <section class="price-update-banner" aria-label="価格の更新情報"><div><div class="price-update-label" id="priceUpdatedLabel">最終更新日時（日本時間）</div><strong id="priceUpdatedAt">確認中…</strong></div><div class="price-update-status" id="priceUpdateStatus">確認中…</div></section>
     <details class="store-summary" id="storeSummary"><summary><span id="storeSummaryLabel">受付状況を確認中</span><span id="storeSummaryStamp">詳細 ▾</span></summary>
     <div class="notice" id="portalNotice" hidden style="display:none" role="status"><span>ⓘ</span><span id="portalNoticeText"></span></div>
@@ -299,6 +402,7 @@
       </div>
       <a class="access-button" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%88%E3%83%AC%E3%82%AB%E3%82%AD%E3%83%B3%E3%82%B0%E3%83%80%E3%83%A0%20%E7%A7%8B%E8%91%89%E5%8E%9F" target="_blank" rel="noopener noreferrer">アクセス ↗</a>
     </section></details>
+    </div>
     <div class="cards" id="cards"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
     <div class="sentinel" id="sentinel"></div>
   </main>
@@ -647,6 +751,7 @@
         try { field.select();field.setSelectionRange(0,field.value.length);if(!document.execCommand("copy"))throw Error("Copy failed"); }
         finally { field.remove();previous?.focus?.({preventScroll:true}); }
       }
+      function planActionText(planned,closed){return planned?tr("✓ 追加済","✓ Added"):closed?tr("対象外","Unavailable"):tr("＋ 追加","＋ Add");}
       function createCard(item) {
   const article=document.createElement("article");
   article.className=`card${item.closed?" state-closed":item.ask?" state-ask":item.portalChange==="新規"?" state-new":item.portalChange==="価格変更"?" state-change":""}`;
@@ -726,7 +831,9 @@
   price.className=`price${item.closed||item.price===null&&!item.priceDisplay?" missing":""}`;
   price.textContent=displayPrice(item);
 
-  content.append(meta,name,code,label,price);
+  const priceRow=document.createElement("div");priceRow.className="card-price-row";
+  const priceInfo=document.createElement("div");priceInfo.className="card-price-info";priceInfo.append(label,price);priceRow.append(priceInfo);
+  content.append(meta,name,code,priceRow);
 
   if(item.capped||item.portalChange||item.closed||item.ask){
     const badge=document.createElement("div");
@@ -740,11 +847,11 @@
   const planButton=document.createElement("button");
   planButton.type="button";
   planButton.className=`plan-primary${planned?" active":""}`;
-  planButton.textContent=planned?"✓":item.closed?"−":"＋";
+  planButton.textContent=planActionText(planned,item.closed);
   planButton.disabled=item.closed&&!planned;
   planButton.setAttribute("aria-label",tr(`${item.name}を持ち込み予定${planned?"から削除":"に追加"}`,`${planned?"Remove":"Add"} ${displayProductName(item)} ${planned?"from":"to"} your list`));
   planButton.addEventListener("click",()=>togglePlan(item.id));
-  content.append(planButton);
+  priceRow.append(planButton);
 
   const planWidget=document.createElement("div");
   planWidget.className="plan-widget";
@@ -905,7 +1012,7 @@ function createQtyStepper(id,qty) {
         document.querySelectorAll(".card").forEach(card=>{
           if(card.dataset.itemId!==id)return;
           const planned=getPlanQty(id)>0,button=card.querySelector(".plan-primary"),widget=card.querySelector(".plan-widget");
-          const item=state.database.all.find(x=>x.id===id);button.classList.toggle("active",planned);button.textContent=planned?"✓":item?.closed?"−":"＋";button.disabled=!!item?.closed&&!planned;button.setAttribute("aria-label",tr(`${item?.name||""}を持ち込み予定${planned?"から削除":"に追加"}`,`${planned?"Remove":"Add"} ${item?displayProductName(item):""} ${planned?"from":"to"} your list`));
+          const item=state.database.all.find(x=>x.id===id);button.classList.toggle("active",planned);button.textContent=planActionText(planned,item?.closed);button.disabled=!!item?.closed&&!planned;button.setAttribute("aria-label",tr(`${item?.name||""}を持ち込み予定${planned?"から削除":"に追加"}`,`${planned?"Remove":"Add"} ${item?displayProductName(item):""} ${planned?"from":"to"} your list`));
           widget.replaceChildren();
           if(planned)widget.append(createQuantityRow(id,getPlanQty(id)));
         });
