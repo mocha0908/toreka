@@ -230,6 +230,7 @@
     .header-inner,.main,.sticky-inner{width:min(800px,100%)}.search-help{color:#d0d1d5}.card.state-new,.card.state-change{background:var(--tck-surface)}.capped-badge{width:fit-content;padding:3px 7px;border-radius:6px}.search-icon{color:var(--tck-muted)}.status-chip.active{border-color:var(--tck-gold);color:var(--tck-text);background:var(--tck-warn-bg)}.card-image-wrap{cursor:zoom-in}.category-badge{background:var(--tck-warn-bg)!important;color:var(--tck-warn)!important}
     body:has(#keyword:focus):not(.has-search) .history:not(:empty),body:not(.has-search) .history:hover,body:not(.has-search) .history:focus-within{display:flex}
     .store-summary[data-portal-stale="true"]>summary{background:var(--tck-warn-bg);color:var(--tck-warn)}
+    .price-update-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;padding:10px 12px;border:1px solid var(--tck-gold);border-radius:10px;background:var(--tck-surface);color:var(--tck-text)}.price-update-label{font-size:11px;font-weight:700;color:var(--tck-muted)}#priceUpdatedAt{font-size:18px;line-height:1.5;font-variant-numeric:tabular-nums}.price-update-status{font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;background:var(--tck-open-bg);color:var(--tck-open)}.price-update-status[data-state="paused"]{background:var(--tck-warn-bg);color:var(--tck-warn)}
   </style>
 </head>
 <body>
@@ -285,6 +286,7 @@
 
   <main class="main">
     <div class="history" id="history"></div>
+    <section class="price-update-banner" aria-label="価格の更新情報"><div><div class="price-update-label" id="priceUpdatedLabel">最終更新日時（日本時間）</div><strong id="priceUpdatedAt">確認中…</strong></div><div class="price-update-status" id="priceUpdateStatus">確認中…</div></section>
     <details class="store-summary" id="storeSummary"><summary><span id="storeSummaryLabel">受付状況を確認中</span><span id="storeSummaryStamp">詳細 ▾</span></summary>
     <div class="notice" id="portalNotice" hidden style="display:none" role="status"><span>ⓘ</span><span id="portalNoticeText"></span></div>
     <div class="notice"><span>ⓘ</span><span>表示価格は更新時点の価格です。相場・在庫状況や買取上限到達により、減額または返却となる場合があります。</span></div>
@@ -439,10 +441,14 @@
       async function init() {
         applyTheme(); applyView(); bind(); restoreUrl(); applyLanguage(); applyLanguageDetails(); renderHistory(); updatePlan();
         await loadData();
-        state.refreshTimer=setInterval(()=>loadData({silent:true}),REFRESH_INTERVAL);
+        renderPriceUpdate();
+        state.refreshTimer=setInterval(()=>{renderPriceUpdate();renderStore();if(isAutoUpdateTime())loadData({silent:true});},REFRESH_INTERVAL);
       }
       const tr=(ja,en)=>state.lang==="en"?en:ja;
       const japanDate=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      function japanClock(date=new Date()){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date);}
+      function isAutoUpdateTime(date=new Date()){const hm=japanClock(date);return hm>="11:50"&&hm<"20:00";}
+      function renderPriceUpdate(){const raw=state.manifest?.updatedAt,d=raw?new Date(raw):null;el("priceUpdatedLabel").textContent=tr("最終更新日時（日本時間）","Last price update (JST)");el("priceUpdatedAt").textContent=d&&!isNaN(d.getTime())?new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d):tr("未取得","Not available");const active=isAutoUpdateTime(),status=el("priceUpdateStatus");status.dataset.state=active?"active":"paused";status.textContent=active?tr("自動更新時間内 11:50–20:00","Auto updates 11:50–20:00 JST"):japanClock()>="20:00"?tr("自動更新停止中｜翌11:50再開","Paused · resumes tomorrow 11:50 JST"):tr("自動更新停止中｜本日11:50再開","Paused · resumes today 11:50 JST");}
       function categoryOfId(id){return id.startsWith("PSA10::")?"psa":id.startsWith("BOX::")?"box":id.startsWith("素体::")?"sotai":null;}
       function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
       function migrateOldId(id){const m=id.match(/^(PSA10|BOX|素体)::id::(.+)$/);return m?`${m[1]}::pub::${fnv((m[1]==="PSA10"?"PSA":m[1])+"|id:"+m[2])}`:id;}
@@ -464,12 +470,12 @@
           const data=await fetchJson(FEED_BASE+"manifest.json?v="+Date.now());
           if(data.schema!==2||!data.categories)throw Error("公開データ取得失敗");
           // 変更がなければ画面や持ち込み予定を描き直さず、更新確認だけ行う。
-          if(data.version&&state.manifest?.version===data.version){Object.assign(state.manifest,data);state.store=data.store;state.lastFetchAt=Date.now();renderPortalNotice();renderStore();return;}
+          if(data.version&&state.manifest?.version===data.version){Object.assign(state.manifest,data);state.store=data.store;state.lastFetchAt=Date.now();renderPriceUpdate();renderPortalNotice();renderStore();return;}
           const first=CATEGORIES.find(t=>data.categories[t]?.count>0)||"plan";
           const selected=CATEGORIES.includes(state.tab)&&data.categories[state.tab]?.count>0?state.tab:first;
           const cats=[...new Set([...state.loaded,...state.plan.map(e=>categoryOfId(e.id)),selected,...(el("keyword").value||state.status!=="all"?CATEGORIES:[])])].filter(t=>CATEGORIES.includes(t));
           const values=await Promise.all(cats.map(t=>fetchCategory(data,t)));
-          state.manifest=data;state.store=data.store;state.loaded.clear();CATEGORIES.forEach(t=>state.database[t]=[]);cats.forEach((t,i)=>hydrateCategory(t,values[i]));pruneCache();rebuildAll();reconcilePlan(true);renderPortalNotice();renderStore();
+          state.manifest=data;state.store=data.store;state.loaded.clear();CATEGORIES.forEach(t=>state.database[t]=[]);cats.forEach((t,i)=>hydrateCategory(t,values[i]));pruneCache();rebuildAll();reconcilePlan(true);renderPriceUpdate();renderPortalNotice();renderStore();
           if(!state.tab||state.tab!=="plan"&&!data.categories[state.tab]?.count)state.tab=selected;
           state.lastFetchAt=Date.now();
           await selectTab(state.tab,false);updatePlan();
@@ -501,7 +507,7 @@
         el("planModal").addEventListener("click",event=>{if(event.target===el("planModal"))closePlan()});
         el("lightbox").addEventListener("click",()=>el("lightbox").classList.remove("open"));
         document.addEventListener("keydown",handleGlobalKeydown);
-        document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadData({silent:true})});
+        document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){renderPriceUpdate();renderStore();if(isAutoUpdateTime())loadData({silent:true});}});
         new IntersectionObserver(entries=>{if(entries[0].isIntersecting)appendPage()},{rootMargin:"350px"}).observe(el("sentinel"));
       }
       function restoreUrl() {
