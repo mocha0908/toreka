@@ -1,0 +1,20 @@
+:root {
+  --tck-black:#15171c; --tck-gold:#d9ae4e; --tck-bg:#f6f5f1; --tck-surface:#fff;
+  --tck-text:#15171c; --tck-muted:#62656d; --tck-line:#deddd8;
+  --tck-open:#1f7a4d; --tck-open-bg:#e4f3ea; --tck-up:#9a3412; --tck-up-bg:#fdede4;
+  --tck-down:#1d4f91; --tck-down-bg:#e8f0fb; --tck-closed:#6b6f78; --tck-closed-bg:#ecebe7;
+  --tck-warn:#6e4f10; --tck-warn-bg:#f6eedc; --tck-button:#15171c; --tck-on-button:#fff;
+}
+html[data-theme="dark"] {
+  --tck-bg:#15171c; --tck-surface:#22252b; --tck-text:#f6f5f1; --tck-muted:#b7b9c1; --tck-line:#40434b;
+  --tck-open:#9de0b5; --tck-open-bg:#18382a; --tck-up:#ffc09b; --tck-up-bg:#492a21;
+  --tck-down:#b7d2ff; --tck-down-bg:#20344d; --tck-closed:#c0c2c8; --tck-closed-bg:#303139;
+  --tck-warn:#f0d38a; --tck-warn-bg:#3b321f; --tck-button:#d9ae4e; --tck-on-button:#15171c;
+}
+body { font-family:"Noto Sans JP",system-ui,sans-serif; }
+.tck-logo { display:block; width:158px; height:auto; padding:5px 7px; border-radius:8px; background:#fff; flex:none; }
+.tck-number,.price,.card-code,.table-price-button,.price-copy,.master-button,.freshness-time,.plan-total,.selected-prices { font-family:Inter,"Noto Sans JP",sans-serif; font-variant-numeric:tabular-nums; }
+button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid var(--tck-gold); outline-offset:3px; }
+.same-name,.state-check { color:var(--tck-warn)!important; background:var(--tck-warn-bg); border-radius:6px; padding:3px 6px; width:fit-content; }
+.price-comparison.up,.price-delta.up { color:var(--tck-up)!important }
+.price-comparison.down,.price-delta.down { color:var(--tck-down)!important }
