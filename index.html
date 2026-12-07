@@ -692,7 +692,6 @@
   price.textContent=item.closed?tr("受付終了","Closed"):item.ask?"ASK":item.priceDisplay||(item.price!==null?`¥${item.price.toLocaleString()}`:tr("価格は店頭でご確認ください","Ask in store"));
 
   content.append(meta,name,code,label,price);
-  if(item.sameName>1){const warning=document.createElement('div');warning.className='same-name';warning.textContent=tr(`同名カード ${item.sameName}件・画像で確認`,`Same name: ${item.sameName} cards — check image`);content.append(warning);}
 
   if(item.capped||item.portalChange||item.closed||item.ask){
     const badge=document.createElement("div");
