@@ -627,7 +627,7 @@
             try { await navigator.clipboard.writeText(value); }
             catch { copyNameFallback(value); }
           } else { copyNameFallback(value); }
-          showToast(tr("カード名をコピーしました","Card name copied"));
+          showToast(tr("カード情報をコピーしました","Card information copied"));
         } catch { showToast(tr("コピーできませんでした","Could not copy")); }
       }
       function copyNameFallback(value) {
