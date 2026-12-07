@@ -231,6 +231,7 @@
     body:has(#keyword:focus):not(.has-search) .history:not(:empty),body:not(.has-search) .history:hover,body:not(.has-search) .history:focus-within{display:flex}
     .store-summary[data-portal-stale="true"]>summary{background:var(--tck-warn-bg);color:var(--tck-warn)}
     .price-update-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;padding:10px 12px;border:1px solid var(--tck-gold);border-radius:10px;background:var(--tck-surface);color:var(--tck-text)}.price-update-label{font-size:11px;font-weight:700;color:var(--tck-muted)}#priceUpdatedAt{font-size:18px;line-height:1.5;font-variant-numeric:tabular-nums}.price-update-status{font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;background:var(--tck-open-bg);color:var(--tck-open)}.price-update-status[data-state="paused"]{background:var(--tck-warn-bg);color:var(--tck-warn)}
+    .copy-name-button{flex:none;min-height:30px;padding:3px 8px;border:1px solid var(--tck-line);border-radius:7px;background:var(--tck-surface);color:var(--tck-text);font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}.copy-name-button:hover,.copy-name-button:focus-visible{border-color:var(--tck-gold);background:var(--tck-warn-bg)}.copy-name-button:disabled{opacity:.45;cursor:default}
   </style>
 </head>
 <body>
@@ -423,7 +424,8 @@
         try { const url=new URL(value); return /^https?:$/.test(url.protocol)?url.href:""; } catch { return ""; }
       }
       function formatItem(item,index,type) {
-        const name=text(item.name).trim()||"名称未設定";
+        const originalName=text(item.name);
+        const name=originalName.trim()||"名称未設定";
         const originalCode=text(item.code).trim();
         const code=text(item.portal_product_code||item.code).trim();
         const rarity=text(item.rarity||item.spec||type).trim()||type;
@@ -435,7 +437,7 @@
         const id=`${type}::pub::${item.public_id}`;
         const legacyImage=item.img?`${type}::img::${item.img}::${rarity}`:"";
         const legacyGrade=`${type}::${name}::${rarity}::${rarity}`;
-        return {id,legacyId,legacyImage,legacyGrade,type,name,code,rarity,price,priceDisplay,closed,ask,oldPrice:number(item.portal_old_price),portalChange:text(item.portal_change),image:imageUrl(item.img),limit:"",capped:Boolean(item.is_capped),index,
+        return {id,legacyId,legacyImage,legacyGrade,type,name,originalName,code,rarity,price,priceDisplay,closed,ask,oldPrice:number(item.portal_old_price),portalChange:text(item.portal_change),image:imageUrl(item.img),limit:"",capped:Boolean(item.is_capped),index,
           search:normalize(`${name} ${code} ${rarity}`), compact:normalize(`${name}${code}${rarity}`).replace(/[\s/_-]/g,"")};
       }
       async function init() {
@@ -619,6 +621,25 @@
         state.filtered.slice(state.rendered,state.rendered+PAGE_SIZE).forEach(item=>fragment.appendChild(createCard(item)));
         cards.appendChild(fragment); state.rendered+=PAGE_SIZE;
       }
+      async function copyOriginalName(value) {
+        try {
+          if(navigator.clipboard?.writeText) {
+            try { await navigator.clipboard.writeText(value); }
+            catch { copyNameFallback(value); }
+          } else { copyNameFallback(value); }
+          showToast(tr("カード名をコピーしました","Card name copied"));
+        } catch { showToast(tr("コピーできませんでした","Could not copy")); }
+      }
+      function copyNameFallback(value) {
+        const field=document.createElement("textarea");
+        field.value=value;
+        field.setAttribute("readonly","");
+        field.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";
+        const previous=document.activeElement;
+        document.body.append(field);
+        try { field.select();field.setSelectionRange(0,field.value.length);if(!document.execCommand("copy"))throw Error("Copy failed"); }
+        finally { field.remove();previous?.focus?.({preventScroll:true}); }
+      }
       function createCard(item) {
   const article=document.createElement("article");
   article.className=`card${item.closed?" state-closed":item.ask?" state-ask":item.portalChange==="新規"?" state-new":item.portalChange==="価格変更"?" state-change":""}`;
@@ -673,7 +694,14 @@
   rarity.textContent=item.rarity;
 
   badges.append(category,rarity);
-  meta.append(badges);
+  const copyButton=document.createElement("button");
+  copyButton.type="button";
+  copyButton.className="copy-name-button";
+  copyButton.textContent=tr("コピー","Copy");
+  copyButton.setAttribute("aria-label",tr("元データのカード名をコピー","Copy original card name"));
+  copyButton.disabled=!item.originalName;
+  copyButton.addEventListener("click",()=>copyOriginalName(item.originalName));
+  meta.append(badges,copyButton);
 
   const name=document.createElement("h2");
   name.className="card-name";
