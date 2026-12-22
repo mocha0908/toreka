@@ -116,6 +116,7 @@
     .price { color:var(--accent); font-size:22px; font-weight:900; letter-spacing:-.03em; line-height:1.15 }
     .price.missing { color:var(--muted); font-size:14px; margin-top:4px }
     .limit { color:var(--muted); font-size:11px; margin-top:4px }
+    .buyback-limit { color:var(--text); font-size:12px; font-weight:800; line-height:1.45; }
     .capped-badge { display:inline-block; color:var(--warning); font-size:11px; font-weight:800; margin-top:4px }
     .plan-primary { width:100%; min-height:44px; margin-top:9px; border:1px solid var(--brand); border-radius:10px; background:var(--brand); color:#fff; font-size:12px; font-weight:900; cursor:pointer; box-shadow:0 5px 13px rgba(242,90,27,.16) }
     .plan-primary.active { color:#765100; background:#fff3c2; border-color:#dfb33e; box-shadow:none }
@@ -553,6 +554,8 @@
       function displayProductName(item,short=false){const raw=short&&item.type==="素体"?text(item.name).replace(/【[^】]*】|\{[^}]*\}|\[[^\]]*\]/g,"").trim():text(item.name);if(state.lang!=="en")return raw;if(item.name==="名称未設定")return "Unnamed product";const translated=englishProductName(raw);return /[\u3040-\u30ff\u3400-\u9fff]/.test(translated)?raw:translated;}
       function displayRarity(value){return state.lang==="en"?englishProductName(value):value;}
       function displayPrice(item){if(item.closed)return tr("受付終了","Closed");if(item.ask)return "ASK";const value=text(item.priceDisplay);return state.lang==="en"&&/[\u3040-\u30ff\u3400-\u9fff]/.test(value)?(item.price!==null?`¥${item.price.toLocaleString("en-US")}`:"Ask in store"):value||(item.price!==null?`¥${item.price.toLocaleString()}`:tr("価格は店頭でご確認ください","Ask in store"));}
+      function publicBuybackLimit(value) { return Number.isSafeInteger(value)&&value>=0?value:null; }
+      function renderBuybackLimit(item) { if(!item.unlimited&&item.limit==null)return null;const limit=document.createElement("div");limit.className="limit buyback-limit";if(item.closed){if(item.limit!==0)return null;limit.textContent=tr("受付上限 0"+(item.type==="BOX"?"箱":"枚"),"Buyback limit: 0 "+(item.type==="BOX"?"boxes":"cards"));return limit;}if(item.unlimited){limit.textContent=tr("受付上限 無制限","Buyback limit: Unlimited");return limit;}const value=item.limit.toLocaleString(state.lang==="en"?"en-US":"ja-JP");const unit=item.type==="BOX"?tr("箱",item.limit===1?"box":"boxes"):tr("枚",item.limit===1?"card":"cards");limit.textContent=tr(`受付上限 ${value}${unit}`,`Buyback limit: ${value} ${unit}`);return limit; }
       function formatItem(item,index,type) {
         const originalName=text(item.name);
         const name=originalName.trim()||"名称未設定";
@@ -567,7 +570,7 @@
         const id=`${type}::pub::${item.public_id}`;
         const legacyImage=item.img?`${type}::img::${item.img}::${rarity}`:"";
         const legacyGrade=`${type}::${name}::${rarity}::${rarity}`;
-        return {id,legacyId,legacyImage,legacyGrade,type,name,originalName,code,rarity,price,priceDisplay,closed,ask,oldPrice:number(item.portal_old_price),portalChange:text(item.portal_change),image:imageUrl(item.img),limit:"",capped:Boolean(item.is_capped),index,
+        return {id,legacyId,legacyImage,legacyGrade,type,name,originalName,code,rarity,price,priceDisplay,closed,ask,oldPrice:number(item.portal_old_price),portalChange:text(item.portal_change),image:imageUrl(item.img),limit:publicBuybackLimit(item.buyback_limit),unlimited:item.buyback_unlimited===true,capped:Boolean(item.is_capped),index,
           search:normalize(`${name} ${code} ${rarity} ${englishProductName(name)} ${englishProductName(rarity)}`), compact:normalize(`${name}${code}${rarity} ${englishProductName(name)} ${englishProductName(rarity)}`).replace(/[\s/_-]/g,"")};
       }
       async function init() {
@@ -768,7 +771,7 @@
 
   const priceRow=document.createElement("div");priceRow.className="card-price-row";
   const priceInfo=document.createElement("div");priceInfo.className="card-price-info";priceInfo.append(label,price);priceRow.append(priceInfo);
-  content.append(meta,name,code,priceRow);
+  content.append(meta,name,code,priceRow); const upperLimit=renderBuybackLimit(item);if(upperLimit)content.append(upperLimit);
 
   if(item.capped||item.portalChange||item.closed||item.ask){
     const badge=document.createElement("div");
@@ -988,7 +991,7 @@ function createQtyStepper(id,qty) {
           const info=document.createElement("div"),name=document.createElement("div"),price=document.createElement("div"),subtotal=document.createElement("div");
           name.className="plan-item-name";name.textContent=displayProductName(item);if(state.lang==="en"&&/[\u3040-\u30ff\u3400-\u9fff]/.test(name.textContent)){name.lang="ja";name.title="Original Japanese product name";}
           price.className="plan-item-price";price.textContent=`${tr("単価","Price")} ${item.closed?tr("受付終了・掲載対象外","Closed / unavailable"):item.ask?"ASK":displayPrice(item)}`;
-          subtotal.className="plan-item-subtotal";subtotal.textContent=item.price!==null?`${tr("小計","Subtotal")} ¥${(item.price*qty).toLocaleString()}`:tr("合計対象外","Excluded");info.append(name,price,subtotal);
+          subtotal.className="plan-item-subtotal";subtotal.textContent=item.price!==null?`${tr("小計","Subtotal")} ¥${(item.price*qty).toLocaleString()}`:tr("合計対象外","Excluded");info.append(name,price,subtotal); const upperLimit=renderBuybackLimit(item);if(upperLimit)info.append(upperLimit);
           if(baselinePrice!==null&&item.price!==null&&baselinePrice!==item.price){const change=document.createElement("div");change.className="plan-price-change";change.textContent=tr("登録時","When added")+` ¥${baselinePrice.toLocaleString()} → ¥${item.price.toLocaleString()}`;info.append(change);}
           const controls=document.createElement("div");controls.className="plan-item-controls";
           const remove=document.createElement("button");remove.className="remove-plan";remove.type="button";remove.textContent=tr("削除","Remove");remove.setAttribute("aria-label",tr(`${item.name}を削除`,`Remove ${displayProductName(item)}`));remove.addEventListener("click",()=>{togglePlan(item.id);renderPlanItems()});
