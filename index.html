@@ -805,7 +805,6 @@ function vintageDisplayMeta(item){
   const priceRow=document.createElement("div");priceRow.className="card-price-row";
   const priceInfo=document.createElement("div");priceInfo.className="card-price-info";priceInfo.append(label,price);priceRow.append(priceInfo);
   content.append(meta,name,code,priceRow); const upperLimit=renderBuybackLimit(item);if(upperLimit)content.append(upperLimit);
-  if(NEW_RAW_TYPES.has(item.type)&&!item.closed&&!item.ask){const grades=document.createElement("div");grades.className="new-raw-grades";["A-","B","C","D"].forEach((grade,i)=>{const v=item.gradePrices?.[i];if(v===null||v===undefined)return;const cell=document.createElement("span"),amount=document.createElement("b");cell.textContent=tr("状態","Grade ")+grade+" ";amount.textContent="¥"+v.toLocaleString(state.lang==="en"?"en-US":"ja-JP");cell.append(amount);grades.append(cell);});if(grades.children.length)content.append(grades);}
 
   if(item.capped||item.portalChange||item.closed||item.ask){
     const badge=document.createElement("div");
