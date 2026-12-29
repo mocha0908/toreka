@@ -1,0 +1,118 @@
+/* KINGDOM COUNTER — customer presentation only. Original runtime remains intact. */
+:root {
+  --counter-gap: 8px; --counter-radius:6px; --counter-ring:#956d14;
+  --counter-width:1160px;
+}
+html[data-theme="dark"] { --counter-ring:#f0d38a; }
+html { scroll-behavior:auto }
+body { font-family:"Noto Sans JP",system-ui,sans-serif; }
+.header-inner,.sticky-inner,.main { max-width:var(--counter-width); width:100%; padding-inline:24px }
+.app-header { padding-block:16px; background:var(--tck-black); border-bottom:1px solid #3a3c42;}
+.brand-row { margin:0 0 16px; }
+.brand .tck-logo { width:156px; }
+.brand-title { font-weight:700; letter-spacing:.02em; font-size:16px; border-left:1px solid #55585e;padding-left:12px }
+.brand-sub { display:none }
+.brand-actions { gap:8px }
+.brand-actions button{min-height:44px;border-radius:6px;box-shadow:none}
+.search-shell { border-radius:6px; border:1px solid #a2a2a8; padding:4px; box-shadow:none; }
+.search-shell:focus-within { border-color:var(--tck-gold); box-shadow:0 0 0 2px var(--tck-gold); }
+#keyword { min-height:44px;font-size:16px }
+.search-submit { border-radius:4px;min-height:44px;min-width:88px }
+.search-help { font-size:12px;margin-top:8px }
+.sticky-tools { background:var(--tck-surface); box-shadow:0 1px 0 var(--tck-line); }
+.sticky-inner { padding-block:0 8px; }
+.tabs { gap:0; grid-template-columns:repeat(5,minmax(102px,1fr)) minmax(105px,1fr); border-bottom:1px solid var(--tck-line); padding:0; }
+.tab { border:0; border-bottom:3px solid transparent; border-radius:0; min-height:56px; font-size:13px; padding:8px; box-shadow:none; }
+.tab.active,.tab[data-tab="plan"].active,html[data-theme="dark"] .tab.active { color:var(--tck-text); background:var(--tck-warn-bg); border-bottom:3px solid var(--tck-gold); box-shadow:none; }
+.tab[data-tab="plan"] { border-left:1px solid var(--tck-line); }
+.toolbar { margin-top:8px; }
+.filter-toggle,.view-toggle,.status-chip { min-height:44px; border-radius:4px; }
+.filter-toggle,.view-toggle { font-size:13px; }
+.result-count { text-align:left; font-size:12px; }
+.status-strip { padding:4px 0 0; gap:6px; }
+.status-chip { background:none; border:1px solid transparent; padding:6px 12px; }
+.status-chip.active { background:var(--tck-warn-bg); border-color:var(--tck-gold); }
+.filters { grid-template-columns:1fr 1fr; border-radius:0; }
+.field input,.field select { border-radius:4px; }
+.market-overview { gap:8px; margin-bottom:16px; }
+.price-update-banner,.store-summary { border-radius:4px;box-shadow:none;min-height:54px; }
+.price-update-banner { padding:8px 12px; }
+.store-summary>summary { min-height:54px;font-size:12px }
+#priceUpdatedAt { font-size:16px; }
+.cards:not(.block-view) { display:flex;flex-direction:column;gap:0; border:1px solid var(--tck-line);border-radius:6px;overflow:clip;background:var(--tck-surface); }
+.cards:not(.block-view) .card { border:0;border-bottom:1px solid var(--tck-line); border-radius:0; box-shadow:none; padding:12px 16px; gap:16px; min-height:128px; align-items:center; content-visibility:auto; contain-intrinsic-size:auto 128px; }
+.cards:not(.block-view) .card:last-child { border-bottom:0; }
+.cards:not(.block-view) .card-image-wrap { width:92px;height:112px;border-radius:4px; }
+.cards:not(.block-view) .card { grid-template-columns:92px minmax(0,1fr); }
+.card-name { font-size:16px; letter-spacing:0; line-height:1.5; }
+.card-code { font-size:12px; }
+.card-image-wrap,.plan-primary,.market-button,.copy-name-button {border-radius:4px!important;}
+.price { font-variant-numeric:tabular-nums;font-size:26px;letter-spacing:-.03em;}
+.plan-primary,.cards.block-view .plan-primary { min-height:44px; min-width:80px; font-size:12px; }
+.copy-name-button,.market-button { min-height:44px; }
+.capped-badge { border-radius:3px; }
+.cards.block-view { gap:8px; }
+.cards.block-view .card { box-shadow:none;border-radius:6px;padding:12px; }
+.plan-bar { border-radius:6px;background:var(--tck-black); box-shadow:0 7px 18px #15171c33; }
+.open-plan,.share-button,.sheet-close { border-radius:4px;min-height:44px; }
+.sheet { border-radius:6px!important; }
+.security-gate,.empty,.error-state { border-radius:6px; }
+:where(button,input,select,a,summary):focus-visible { outline:2px solid var(--counter-ring); outline-offset:3px; }
+@media(min-width:740px) {
+  .app-header .header-inner { display:grid;grid-template-columns:minmax(250px,.7fr) minmax(0,1.3fr);gap:24px;align-items:start; }
+  .brand-row { margin:0; min-height:54px;align-items:center; }
+  .search-help { margin-bottom:0; }
+  .sticky-inner { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 12px; }
+  .tabs { grid-column:1/-1; }
+  .toolbar { grid-column:1/-1; }
+  .status-strip { min-width:0; }
+  .status-strip#gameStrip { justify-content:flex-end; }
+  .filters { grid-column:1/-1;grid-template-columns:1fr 1fr 2fr; }
+  .price-fields { grid-column:auto; }
+  .cards:not(.block-view) .card-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(224px,.72fr); gap:2px 24px;align-items:start; }
+  .cards:not(.block-view) .meta-row,.cards:not(.block-view) .card-name,.cards:not(.block-view) .card-code,.cards:not(.block-view) .market-details { grid-column:1; }
+  .cards:not(.block-view) .card-price-row { grid-column:2;grid-row:1/4;min-height:68px; align-items:center;margin-top:0;gap:8px; }
+  .cards:not(.block-view) .buyback-limit,.cards:not(.block-view) .capped-badge,.cards:not(.block-view) .price-delta,.cards:not(.block-view) .plan-widget { grid-column:2; }
+  .cards:not(.block-view) .market-details { border-top:0;margin-top:4px;padding:0 }
+  .cards:not(.block-view) .card-name { margin:4px 0 0;font-size:16px }
+}
+@media(max-width:739px) {
+  .header-inner,.sticky-inner,.main { padding-inline:12px; }
+  .app-header { padding-block:10px 8px; }
+  .brand-row { margin-bottom:8px; }
+  .brand .tck-logo { width:104px; }
+  .brand-title { font-size:14px;padding-left:8px; }
+  .brand-actions button{min-height:44px;min-width:44px;padding-inline:6px;}
+  .search-submit { min-width:64px; }
+  .tab { min-height:48px;padding:6px 8px;font-size:12px; }
+  .tabs { grid-template-columns:repeat(4,minmax(108px,1fr)) minmax(140px,1fr) minmax(108px,1fr); }
+  .sticky-tools { position:static; }
+  .toolbar { gap:6px; }
+  .status-strip { padding-block:2px; }
+  .market-overview { margin-bottom:8px; }
+  .price-update-banner,.store-summary>summary{min-height:44px;}
+  .cards:not(.block-view) .card{padding:10px;gap:12px;grid-template-columns:72px minmax(0,1fr);min-height:124px;}
+  .cards:not(.block-view) .card-image-wrap{width:72px;height:102px;}
+  .card-name {font-size:14px}
+  .price { font-size:22px; }
+  .cards.block-view .plan-primary {width:100%;min-height:44px;}
+  .cards.block-view .card-image-wrap {height:clamp(120px,42vw,200px);}
+  .qty-stepper {grid-template-columns:44px 44px 44px;}
+  .plan-item .qty-stepper {grid-template-columns:44px 36px 44px;}
+  .plan-item .qty-button {height:44px;}
+  .plan-item {grid-template-columns:48px minmax(0,1fr);gap:8px}
+  .plan-item-controls {grid-column:2;align-items:flex-start}
+}
+@media(max-width:359px) {
+  .header-inner,.sticky-inner,.main{padding-inline:8px}
+  .brand .tck-logo{width:92px}
+  .brand-title{font-size:12px}
+  .brand-actions{gap:3px}
+  .brand-actions button{min-width:44px}
+  .cards:not(.block-view) .card{grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}
+  .cards:not(.block-view) .card-image-wrap{width:64px;height:90px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* A verification failure already has an actionable retry. Avoid presenting a duplicate generic error while that gate is visible. */
+.main:has(.security-gate:not([hidden])) .cards:has(.error-state) {display:none;}
+.security-gate button{min-height:44px;border-radius:4px;}
