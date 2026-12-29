@@ -116,3 +116,24 @@ body { font-family:"Noto Sans JP",system-ui,sans-serif; }
 /* A verification failure already has an actionable retry. Avoid presenting a duplicate generic error while that gate is visible. */
 .main:has(.security-gate:not([hidden])) .cards:has(.error-state) {display:none;}
 .security-gate button{min-height:44px;border-radius:4px;}
+
+/* Mobile category navigation: every category and the list are visible together. */
+@media(max-width:739px) {
+  .tabs {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px; padding:4px 0 0; overflow:visible;
+    border-bottom:0;
+  }
+  .tabs .tab {
+    min-width:0; width:100%; min-height:54px; height:auto;
+    border:1px solid var(--tck-line); border-bottom-width:3px;
+    border-radius:4px; padding:5px 4px;
+    white-space:normal; overflow-wrap:anywhere; line-height:1.2; font-size:12px;
+  }
+  .tabs .tab span { margin-top:3px; font-size:10px; }
+  .tabs .tab.active,.tabs .tab[data-tab="plan"].active,html[data-theme="dark"] .tabs .tab.active {
+    color:var(--tck-text); background:var(--tck-warn-bg);
+    border-color:var(--tck-gold); box-shadow:none;
+  }
+  .tabs .tab:focus-visible { outline-offset:1px; }
+}
