@@ -137,3 +137,15 @@ body { font-family:"Noto Sans JP",system-ui,sans-serif; }
   }
   .tabs .tab:focus-visible { outline-offset:1px; }
 }
+
+
+/* 2026-12-31 — PRICE COUNTER: search/verification and touch targets. */
+.security-gate{max-width:100%;padding:16px;overflow-wrap:anywhere;}
+.security-gate #securityMessage{font-size:15px;line-height:1.5;font-weight:700;color:var(--tck-text);}
+.security-gate .security-help{font-size:13px;line-height:1.65;color:var(--tck-muted);font-weight:400;margin:0 0 12px;}
+.security-gate #securityWidget{max-width:100%;min-width:0;}
+.security-gate #securityRetry{min-height:44px;min-width:112px;}
+#keyword:focus-visible{outline:2px solid var(--counter-ring);outline-offset:-2px;}
+.cards .card-name{overflow-wrap:anywhere;}
+.cards:not(.block-view) .card-image-wrap{flex-shrink:0;}
+@media(max-width:739px){.status-strip{flex-wrap:wrap;overflow-x:visible;}.status-strip .status-chip{white-space:normal;min-width:44px;padding:6px 9px;}.toolbar .result-count{min-width:0;overflow-wrap:anywhere;}.toolbar .filter-toggle,.toolbar .view-toggle{min-width:44px;}.field input,.field select,.clear-search{min-height:44px;}.security-gate{padding:12px;}}
