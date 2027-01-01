@@ -347,7 +347,7 @@
     .search-pagination{display:grid;justify-items:center;gap:8px;padding:18px 0 10px}.search-pagination [hidden]{display:none!important}.load-more{min-height:44px;border:1px solid var(--tck-gold);border-radius:9px;background:var(--tck-surface);color:var(--tck-text);font-weight:750;font-size:13px;padding:0 28px;cursor:pointer}.load-more:disabled{opacity:.55;cursor:wait}.search-limit-notice{color:var(--tck-muted);font-size:12px;text-align:center;margin:0;line-height:1.6}
     .security-gate{padding:12px 14px;margin:0 0 12px;border:1px solid var(--tck-line);border-radius:10px;background:var(--tck-surface);color:var(--tck-text);text-align:center}.security-gate[hidden],.security-gate [hidden]{display:none!important}.security-gate p{font-size:12px;font-weight:650;margin:0 0 8px}.security-gate button{border:1px solid var(--tck-gold);border-radius:8px;background:var(--tck-button);color:var(--tck-on-button);min-height:38px;padding:0 14px;font-size:12px;font-weight:700;cursor:pointer}#securityWidget{display:flex;justify-content:center;max-width:100%;overflow:hidden}
   </style>
-  <link rel="stylesheet" href="./counter.css?v=20261231-counter-white2">
+  <link rel="stylesheet" href="./counter.css?v=20270101-glance1">
 </head>
 <body>
   <header class="app-header">
@@ -382,7 +382,7 @@
         <button class="tab" type="button" data-tab="plan">持込予定<span id="count-plan">0件</span></button>
       </nav>
       <div class="toolbar">
-        <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false">絞り込み ＋</button>
+        <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filters">絞り込み ＋</button>
         <div class="result-count" id="resultCount" aria-live="polite">読み込み中</div>
         <button class="view-toggle" id="viewToggle" type="button">ブロック表示</button>
       </div>
@@ -1113,6 +1113,7 @@ function createQtyStepper(id,qty) {
       init();
     })();
   </script>
+  <script src="./counter-ui.js?v=20270101-glance1" defer></script>
 </body>
 </html>
 
