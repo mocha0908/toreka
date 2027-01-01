@@ -222,3 +222,118 @@ html:not([data-theme="dark"]) .plan-bar{background:#11253d;}
 html:not([data-theme="dark"]) .brand .tck-logo{background:#11253d;border-radius:6px;padding:5px 7px;}
 html:not([data-theme="dark"]) .search-submit{background:#11253d;color:#fff;border-color:#11253d;}
 html:not([data-theme="dark"]) .brand .tck-logo{background:#11253d!important;}
+
+/* ==========================================================================
+   PRICE COUNTER — one-glance pass (2027-01-01). Presentation only.
+   Same DOM ids/classes/events/data as the pinned runtime. Every rule is a
+   layout rule; no colour is introduced for a status, so text/labels keep
+   carrying meaning (受付終了 / ASK / 新規買取開始 / 買取価格変更済み stay text).
+   ========================================================================== */
+
+/* -- 1. One filter control: status + game chips live behind 絞り込み -------- */
+.filter-toggle[data-count]:not([data-count="0"])::after{content:" (" attr(data-count) ")";font-variant-numeric:tabular-nums;}
+.filter-toggle[data-count]:not([data-count="0"]){border-color:var(--counter-accent,var(--tck-gold));color:var(--tck-text);font-weight:800;}
+/* game chips: only inside the opened disclosure (all widths) */
+.sticky-inner:not(:has(#filters.open)) #gameStrip{display:none;}
+/* phones / narrow tablets: status chips too */
+@media(max-width:899px){.sticky-inner:not(:has(#filters.open)) #statusStrip{display:none;}}
+/* opened disclosure: chips + selects read as one panel */
+.sticky-inner:has(#filters.open) .status-strip{padding-top:6px;}
+
+/* -- 2. Gate / loading: no skeleton while the gate is asking for action ------ */
+.cards .skeleton{height:72px;border-radius:6px;}
+.main:has(.security-gate:not([hidden])) .cards .skeleton{display:none;}
+.security-gate{margin-block:0 8px;}
+
+/* -- 3. Last publication vs reception info: compact, both stay visible ------- */
+.main{padding-top:8px;}
+.market-overview{align-items:stretch;margin-bottom:8px;}
+.price-update-banner{min-height:44px;padding:4px 10px;}
+.price-update-banner>div{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;min-width:0;}
+#priceUpdatedAt{line-height:1.25;font-size:17px;}
+.price-update-label{white-space:nowrap;}
+
+/* -- 4. Public list rows: one compact line of facts, 68–92px on desktop ------ */
+.cards:not(.block-view) .card{min-height:0;contain-intrinsic-size:auto 88px;}
+.cards:not(.block-view) .card-image{padding:2px;}
+.cards:not(.block-view) .image-fallback{font-size:9px;line-height:1.25;padding:2px;overflow-wrap:anywhere;}
+.cards:not(.block-view) .card-content{display:grid;column-gap:12px;row-gap:0;align-content:center;}
+.cards:not(.block-view) .meta-row,.cards:not(.block-view) .card-price-row{display:contents;}
+.cards:not(.block-view) .badges{grid-column:1;grid-row:1;min-width:0;flex-wrap:wrap;overflow:visible;}
+.cards:not(.block-view) .meta-row{min-height:0;}
+.cards:not(.block-view) .copy-name-button{grid-column:2;grid-row:1;justify-self:end;min-height:32px;padding:2px 8px;}
+.cards:not(.block-view) .card-name{grid-column:1;grid-row:2;margin:0;line-height:1.35;}
+.cards:not(.block-view) .card-code{grid-column:1;grid-row:3;margin:0;}
+.cards:not(.block-view) .card-price-info{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;min-width:0;}
+.cards:not(.block-view) .price-label{margin:0;white-space:nowrap;}
+.cards:not(.block-view) .price{font-size:22px;line-height:1.2;}
+.cards:not(.block-view) .price.missing,.cards:not(.block-view) .state-closed .price{font-size:16px;}
+.cards:not(.block-view) .plan-primary{align-self:center;justify-self:end;}
+.cards:not(.block-view) .buyback-limit,.cards:not(.block-view) .capped-badge,.cards:not(.block-view) .price-delta,.cards:not(.block-view) .plan-widget{grid-column:1/-1;margin-top:3px;}
+.cards:not(.block-view) .market-details{margin:0;padding:0;border-top:0;}
+.cards:not(.block-view) .market-details summary{padding:2px 0;min-height:24px;}
+
+/* phones: name/code left, plan button right, price line underneath */
+@media(max-width:739px){
+  .cards:not(.block-view) .card{padding:6px 8px;gap:8px;grid-template-columns:60px minmax(0,1fr);align-items:start;}
+  .cards:not(.block-view) .card-image-wrap{width:60px;height:84px;}
+  .cards:not(.block-view) .card-content{grid-template-columns:minmax(0,1fr) auto;}
+  .cards:not(.block-view) .card-name{grid-column:1;grid-row:2;}
+  .cards:not(.block-view) .card-code{grid-column:1;grid-row:3;}
+  .cards:not(.block-view) .plan-primary{grid-column:2;grid-row:2/4;align-self:center;}
+  .cards:not(.block-view) .card-price-info{grid-column:1/-1;grid-row:4;margin-top:2px;}
+  .cards:not(.block-view) .market-details{grid-column:1/-1;}
+}
+/* desktop / tablet: badges+copy | name | code on the left, price, action on the right */
+@media(min-width:740px){
+  .cards:not(.block-view) .card{padding:6px 12px;gap:12px;grid-template-columns:56px minmax(0,1fr);align-items:center;}
+  .cards:not(.block-view) .card-image-wrap{width:56px;height:78px;}
+  .cards:not(.block-view) .card-content{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto);}
+  .cards:not(.block-view) .copy-name-button{grid-column:1;justify-self:end;}
+  .cards:not(.block-view) .card-price-info{grid-column:2;grid-row:1/3;align-self:center;display:block;text-align:right;}
+  .cards:not(.block-view) .plan-primary{grid-column:3;grid-row:1/3;}
+  .cards:not(.block-view) .market-details{grid-column:2/4;grid-row:3;justify-self:end;}
+}
+
+/* -- 5. Tiles: native aspect image, whole amount visible ---------------------- */
+.cards.block-view .card-image{object-fit:contain;}
+.cards.block-view .price{overflow-wrap:anywhere;min-width:0;}
+.cards.block-view .card-price-info{min-width:0;}
+
+/* -- 6. Phones: six categories as 3×2, filters one row, info row one line ----- */
+@media(max-width:739px){
+  .tabs .tab{min-height:44px;padding:3px 2px;}
+  .tabs .tab span{margin-top:1px;}
+  .sticky-inner{padding-block:0 4px;}
+  .toolbar{margin-top:4px;gap:6px;}
+  .toolbar .filter-toggle,.toolbar .view-toggle{min-height:44px;}
+  .toolbar .result-count{flex:1 1 auto;text-align:center;}
+  .main{padding-top:6px;}
+  .market-overview{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin-bottom:6px;}
+  .price-update-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 4px;padding:3px 6px;}
+  .price-update-banner>div{display:contents;}
+  #priceUpdatedLabel{grid-column:1;grid-row:1;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #priceUpdatedAt{grid-column:1/-1;grid-row:2;font-size:15px;white-space:nowrap;}
+  .price-update-status{grid-column:2;grid-row:1;max-width:none;padding:0;font-size:9px;}
+  .store-summary>summary{padding:4px 8px;font-size:10.5px;flex-wrap:wrap;gap:0 6px;}
+}
+@media(max-width:359px){.price-update-status::before{display:none;}#priceUpdatedAt{font-size:13px;}}
+
+/* -- 7. Keyboard focus never hidden by the sticky block ------------------------ */
+:where(.cards .card,.cards .plan-primary,.cards .copy-name-button){scroll-margin-top:12px;}
+
+/* QA refinement: keep compact and legible metadata, without price logic changes. */
+@media(max-width:739px){
+ .cards:not(.block-view) .card-content{column-gap:8px}
+ .cards:not(.block-view) .card-name{font-size:14px}
+ .cards:not(.block-view) .card-code{font-size:11px}
+ .cards:not(.block-view) .card-price-info{grid-column:1/-1;grid-row:4}
+ .cards:not(.block-view) .buyback-limit{grid-column:1;grid-row:5;font-size:11px;margin-top:1px;align-self:center}
+ .cards:not(.block-view) .market-details{grid-column:2;grid-row:5;justify-self:end;align-self:center}
+ .cards:not(.block-view) .market-details[open]{grid-column:1/-1;grid-row:auto;justify-self:stretch}
+ .cards:not(.block-view) .card:not(:has(.buyback-limit)) .market-details{grid-column:1/-1;justify-self:start}
+ .cards:not(.block-view) .capped-badge,.cards:not(.block-view) .price-delta,.cards:not(.block-view) .plan-widget{grid-row:auto}
+ .cards:not(.block-view) .copy-name-button{min-height:32px}
+ .market-overview{margin-bottom:4px}
+ .app-header .header-inner{gap:3px}
+}
